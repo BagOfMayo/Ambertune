@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The logo's gold tile: the launcher icon's background (the amber and note are its foreground). -->
+    <color name="ic_launcher_background">#FFE8B04B</color>
+    <!-- The window behind the app while it starts (light theme; values-night has the dark one). -->
+    <color name="window_background">#FFFFFFFF</color>
+</resources>

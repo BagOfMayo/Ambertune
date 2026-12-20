@@ -1,0 +1,338 @@
+﻿<UserControl x:Class="Ambertune.App.Views.StatsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Ambertune.App.ViewModels"
+             xmlns:controls="clr-namespace:Ambertune.App.Controls"
+             xmlns:lib="clr-namespace:Ambertune.Core.Library;assembly=Ambertune.Core"
+             xmlns:infra="clr-namespace:Ambertune.App.Infrastructure"
+             mc:Ignorable="d"
+             d:DesignWidth="900" d:DesignHeight="600"
+             d:DataContext="{d:DesignInstance Type=vm:StatsViewModel}">
+    <UserControl.Resources>
+        <!-- Rows of the song lists stand for a song (a play count, a history entry): they turn gold while it plays,
+             and a picture dropped on one becomes that song's cover. -->
+        <Style x:Key="StatsRowStyle" TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+            <Setter Property="infra:CoverDrop.Target" Value="{Binding Track}" />
+            <Style.Triggers>
+                <DataTrigger Value="True">
+                    <DataTrigger.Binding>
+                        <MultiBinding Converter="{StaticResource ReferenceEquals}">
+                            <Binding Path="Track" />
+                            <Binding Path="DataContext.Player.CurrentTrack" RelativeSource="{RelativeSource AncestorType=DataGrid}" />
+                        </MultiBinding>
+                    </DataTrigger.Binding>
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                    <Setter Property="controls:CoverGlow.RowCoverId" Value="{Binding Track.CoverId}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="RankTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CellSecondaryTextStyle}">
+            <Setter Property="HorizontalAlignment" Value="Left" /> <!-- as an album's track numbers -->
+        </Style>
+
+        <!-- The title, the artist under it, of the song a row stands for. -->
+        <DataTemplate x:Key="RowTitleArtistCellTemplate">
+            <ContentControl Content="{Binding Track}" ContentTemplate="{StaticResource TitleArtistCellTemplate}" Focusable="False" VerticalAlignment="Center" />
+        </DataTemplate>
+
+        <!-- The heart of the song a row stands for. -->
+        <DataTemplate x:Key="RowLikeCellTemplate">
+            <ContentControl Content="{Binding Track}" ContentTemplate="{StaticResource LikeCellTemplate}" Focusable="False" />
+        </DataTemplate>
+
+        <!-- An artist or album row: a click opens its page. -->
+        <Style x:Key="StatsRowButtonStyle" TargetType="Button">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="0,7" /> <!-- 48 px pictures + 14: 62 px a row, as the song lists -->
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- A list of artist or album rows that scrolls (only the visible rows are made). -->
+        <ControlTemplate x:Key="ScrollingListTemplate" TargetType="ItemsControl">
+            <ScrollViewer Focusable="False" CanContentScroll="True" Padding="0,0,12,0">
+                <ItemsPresenter />
+            </ScrollViewer>
+        </ControlTemplate>
+        <ItemsPanelTemplate x:Key="VirtualListPanel">
+            <VirtualizingStackPanel />
+        </ItemsPanelTemplate>
+
+        <DataTemplate DataType="{x:Type lib:ArtistPlays}">
+            <Button Style="{StaticResource StatsRowButtonStyle}" AutomationProperties.Name="{Binding Name}"
+                    Command="{Binding DataContext.OpenArtistCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                    ToolTip="Open the artist's page">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="48" /> <!-- as the song list's # column (with its 10 px cell padding) -->
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Rank}" Style="{StaticResource RankTextStyle}" Margin="10,0,0,0" VerticalAlignment="Center" infra:TrimmedToolTip.IsEnabled="False" />
+                    <controls:CoverArt Grid.Column="1" Margin="10,0,0,0" Width="48" Height="48" CornerRadius="24" DecodeSize="48" CoverId="{Binding Artist.CoverId}" />
+                    <StackPanel Grid.Column="2" Margin="16,0,12,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis">
+                            <TextBlock.Text>
+                                <!-- (Listened too: it goes up while one of the songs plays) -->
+                                <MultiBinding Converter="{StaticResource StatsRowDetail}">
+                                    <Binding />
+                                    <Binding Path="Listened" />
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </StackPanel>
+                    <TextBlock Grid.Column="3" FontSize="13" Margin="0,0,14,0" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}">
+                        <TextBlock.Style>
+                            <!-- Plays, or the time played (Stats' "By time listened"). -->
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="{Binding Plays, Converter={StaticResource PlaysText}}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding DataContext.ByTime, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                        <Setter Property="Text" Value="{Binding Listened, Converter={StaticResource ListenedText}}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type lib:AlbumPlays}">
+            <Button Style="{StaticResource StatsRowButtonStyle}" AutomationProperties.Name="{Binding Album.Title}"
+                    Command="{Binding DataContext.OpenAlbumCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                    ToolTip="Open the album">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="48" /> <!-- as the song list's # column (with its 10 px cell padding) -->
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Rank}" Style="{StaticResource RankTextStyle}" Margin="10,0,0,0" VerticalAlignment="Center" infra:TrimmedToolTip.IsEnabled="False" />
+                    <controls:CoverArt Grid.Column="1" Margin="10,0,0,0" Width="48" Height="48" CornerRadius="4" DecodeSize="48" CoverId="{Binding Album.CoverId}" />
+                    <StackPanel Grid.Column="2" Margin="16,0,12,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Album.Title}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis">
+                            <TextBlock.Text>
+                                <!-- (Listened too: it goes up while one of the songs plays) -->
+                                <MultiBinding Converter="{StaticResource StatsRowDetail}">
+                                    <Binding />
+                                    <Binding Path="Listened" />
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </StackPanel>
+                    <TextBlock Grid.Column="3" FontSize="13" Margin="0,0,14,0" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}">
+                        <TextBlock.Style>
+                            <!-- Plays, or the time played (Stats' "By time listened"). -->
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="{Binding Plays, Converter={StaticResource PlaysText}}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding DataContext.ByTime, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                        <Setter Property="Text" Value="{Binding Listened, Converter={StaticResource ListenedText}}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Margin="28,26,16,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header: title, what was played in the period and the search (top right); play/shuffle the list shown and
+             clear the history (one row under them) -->
+        <Grid Margin="0,0,12,18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel>
+                <TextBlock Text="Stats" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock x:Name="StatsSummary" Text="{Binding SummaryText}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" />
+            </StackPanel>
+            <TextBox x:Name="SearchBox" Grid.Column="1" Width="300" VerticalAlignment="Top"
+                     Style="{StaticResource SearchBoxStyle}" Tag="Search this list" AutomationProperties.Name="Search"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     Visibility="{Binding HasPlays, Converter={StaticResource BoolToVisibility}}" />
+            <StackPanel Grid.Row="1">
+                <StackPanel Orientation="Horizontal" Margin="0,16,0,0" Visibility="{Binding Songs.Count, Converter={StaticResource CountToVisibility}}">
+                    <Button Style="{StaticResource PrimaryButtonStyle}" Command="{Binding PlayAllCommand}" AutomationProperties.Name="Play these songs"
+                            ToolTip="Play the songs of this list from the top">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="Play" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ShuffleAllCommand}" Margin="10,0,0,0"
+                            AutomationProperties.Name="Shuffle these songs" ToolTip="Play the songs of this list in random order">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8B1;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="Shuffle" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+            <Button Grid.Row="1" Grid.Column="1" Margin="0,16,0,0" VerticalAlignment="Center" HorizontalAlignment="Right" Style="{StaticResource SecondaryButtonStyle}" Padding="16,7"
+                    Command="{Binding ClearHistoryCommand}" AutomationProperties.Name="Clear history"
+                    ToolTip="Forget every play counted so far" Visibility="{Binding HasPlays, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Text="Clear history" VerticalAlignment="Center" FontSize="13" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- Which list, and which period -->
+        <Grid Grid.Row="1" Margin="0,3,12,12" Visibility="{Binding HasPlays, Converter={StaticResource BoolToVisibility}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal">
+                <RadioButton Style="{StaticResource ChipRadioButtonStyle}" Content="Songs" GroupName="StatsList" AutomationProperties.Name="Top songs"
+                             IsChecked="{Binding List, Converter={StaticResource EnumMatch}, ConverterParameter=Songs}" />
+                <RadioButton Style="{StaticResource ChipRadioButtonStyle}" Content="Artists" GroupName="StatsList" AutomationProperties.Name="Top artists"
+                             IsChecked="{Binding List, Converter={StaticResource EnumMatch}, ConverterParameter=Artists}" />
+                <RadioButton Style="{StaticResource ChipRadioButtonStyle}" Content="Albums" GroupName="StatsList" AutomationProperties.Name="Top albums"
+                             IsChecked="{Binding List, Converter={StaticResource EnumMatch}, ConverterParameter=Albums}" />
+                <RadioButton Style="{StaticResource ChipRadioButtonStyle}" Content="History" GroupName="StatsList" AutomationProperties.Name="History"
+                             IsChecked="{Binding List, Converter={StaticResource EnumMatch}, ConverterParameter=History}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+            <!-- Rank by plays or by time listened. -->
+            <Button x:Name="MeasureButton" Style="{StaticResource SecondaryButtonStyle}" Padding="14,6" Margin="0,0,8,0" Click="OnMeasureClick"
+                    AutomationProperties.Name="{Binding MeasureText, StringFormat=Rank: {0}}" ToolTip="Rank by plays or by the time listened">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding MeasureText}" VerticalAlignment="Center" FontSize="13" />
+                    <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="10" VerticalAlignment="Center" Margin="8,1,0,0" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="PeriodButton" Style="{StaticResource SecondaryButtonStyle}" Padding="14,6" Click="OnPeriodClick"
+                    AutomationProperties.Name="{Binding PeriodText, StringFormat=Period: {0}}" ToolTip="Choose the time span">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding PeriodText}" VerticalAlignment="Center" FontSize="13" />
+                    <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="10" VerticalAlignment="Center" Margin="8,1,0,0" />
+                </StackPanel>
+            </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Most played songs (double-click or Enter plays; right-click for more) -->
+        <controls:TrackDataGrid x:Name="TopSongsGrid" Grid.Row="2" ItemsSource="{Binding Songs}" AutomationProperties.Name="Most played songs"
+                                RowStyle="{StaticResource StatsRowStyle}" Sorting="OnSongsSorting" Loaded="OnSongsLoaded"
+                                Visibility="{Binding ShowSongs, Converter={StaticResource BoolToVisibility}}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="#" Binding="{Binding Rank}" Width="48" CanUserResize="False" CanUserSort="False" ElementStyle="{StaticResource RankTextStyle}" />
+                <DataGridTemplateColumn Width="64" CanUserResize="False" CanUserSort="False" CanUserReorder="False"> <!-- 44 + 2 x 10 padding -->
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type lib:SongPlays}">
+                            <controls:CoverArt Width="44" Height="44" CornerRadius="4" DecodeSize="44" CoverId="{Binding Track.CoverId}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn SortMemberPath="Track.Title" HeaderStyle="{StaticResource PartsColumnHeaderStyle}" Width="2.8*" CellTemplate="{StaticResource RowTitleArtistCellTemplate}">
+                    <DataGridTemplateColumn.Header>
+                        <controls:SortPartsHeader FirstPath="Track.Title" SecondPath="Track.Artist" />
+                    </DataGridTemplateColumn.Header>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Album" Binding="{Binding Track.Album}" SortMemberPath="Track.Album" Width="1.4*" ElementStyle="{StaticResource CellAlbumLinkStyle}" />
+                <DataGridTemplateColumn Width="76" controls:StarRating.HeartColumn="76" CanUserResize="False" CanUserSort="False" CanUserReorder="False" CellTemplate="{StaticResource RowLikeCellTemplate}" />
+                <DataGridTextColumn x:Name="AmountColumn" Header="Plays" Binding="{Binding Plays, StringFormat=N0}" SortMemberPath="Plays" Width="110" ElementStyle="{StaticResource CellSecondaryTextStyle}" />
+                <DataGridTextColumn Header="Last played" Binding="{Binding LastPlayedUtcTicks, Converter={StaticResource PlayedAt}, ConverterParameter=day}"
+                                    SortMemberPath="LastPlayedUtcTicks" Width="120" ElementStyle="{StaticResource CellSecondaryTextStyle}" />
+            </DataGrid.Columns>
+        </controls:TrackDataGrid>
+
+        <!-- Most played artists and albums: a click opens the page -->
+        <ItemsControl x:Name="ArtistsList" Grid.Row="2" ItemsSource="{Binding Artists}" Focusable="False" AutomationProperties.Name="Most played artists"
+                      Template="{StaticResource ScrollingListTemplate}" ItemsPanel="{StaticResource VirtualListPanel}"
+                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel" infra:AutomationTree.RefreshOnItemsChanged="True"
+                      Visibility="{Binding ShowArtists, Converter={StaticResource BoolToVisibility}}" />
+        <ItemsControl x:Name="AlbumsList" Grid.Row="2" ItemsSource="{Binding Albums}" Focusable="False" AutomationProperties.Name="Most played albums"
+                      Template="{StaticResource ScrollingListTemplate}" ItemsPanel="{StaticResource VirtualListPanel}"
+                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel" infra:AutomationTree.RefreshOnItemsChanged="True"
+                      Visibility="{Binding ShowAlbums, Converter={StaticResource BoolToVisibility}}" />
+
+        <!-- Every play, newest first -->
+        <controls:TrackDataGrid x:Name="HistoryGrid" Grid.Row="2" ItemsSource="{Binding History}" AutomationProperties.Name="Listening history"
+                                RowStyle="{StaticResource StatsRowStyle}" Sorting="OnHistorySorting" Loaded="OnHistoryLoaded"
+                                Visibility="{Binding ShowHistory, Converter={StaticResource BoolToVisibility}}">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Width="64" CanUserResize="False" CanUserSort="False" CanUserReorder="False"> <!-- 44 + 2 x 10 padding -->
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type lib:HistoryEntry}">
+                            <controls:CoverArt Width="44" Height="44" CornerRadius="4" DecodeSize="44" CoverId="{Binding Track.CoverId}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn SortMemberPath="Track.Title" HeaderStyle="{StaticResource PartsColumnHeaderStyle}" Width="2.8*" CellTemplate="{StaticResource RowTitleArtistCellTemplate}">
+                    <DataGridTemplateColumn.Header>
+                        <controls:SortPartsHeader FirstPath="Track.Title" SecondPath="Track.Artist" />
+                    </DataGridTemplateColumn.Header>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Album" Binding="{Binding Track.Album}" SortMemberPath="Track.Album" Width="1.4*" ElementStyle="{StaticResource CellAlbumLinkStyle}" />
+                <DataGridTemplateColumn Width="76" controls:StarRating.HeartColumn="76" CanUserResize="False" CanUserSort="False" CanUserReorder="False" CellTemplate="{StaticResource RowLikeCellTemplate}" />
+                <DataGridTextColumn Header="Played" Binding="{Binding PlayedUtcTicks, Converter={StaticResource PlayedAt}}"
+                                    SortMemberPath="PlayedUtcTicks" Width="150" ElementStyle="{StaticResource CellSecondaryTextStyle}" />
+            </DataGrid.Columns>
+        </controls:TrackDataGrid>
+
+        <!-- Empty states -->
+        <StackPanel Grid.Row="1" Grid.RowSpan="2" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,80" MaxWidth="460"
+                    Visibility="{Binding ShowNoPlaysYet, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="&#xE9D2;" FontFamily="{StaticResource IconFont}" FontSize="40" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+            <TextBlock Text="No plays yet" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,6" />
+            <TextBlock Text="A song counts as played once you've listened to half of it (or 4 minutes of a long one). Your most played songs, artists and albums, and what you listened to when, show up here."
+                       Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" TextAlignment="Center" />
+        </StackPanel>
+        <TextBlock x:Name="NothingInPeriod" Grid.Row="2" Text="{Binding NothingInPeriodText}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="15"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,80"
+                   Visibility="{Binding ShowNothingInPeriod, Converter={StaticResource BoolToVisibility}}" />
+        <TextBlock Grid.Row="2" Text="The songs played aren't part of an album." Foreground="{DynamicResource TextSecondaryBrush}" FontSize="15"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,80"
+                   Visibility="{Binding ShowNoAlbums, Converter={StaticResource BoolToVisibility}}" />
+        <TextBlock Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,80"
+                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="15"
+                   Visibility="{Binding ShowNoMatches, Converter={StaticResource BoolToVisibility}}">
+            <Run Text="Nothing in this list matches" /> <Run Text="{Binding SearchText, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+        </TextBlock>
+    </Grid>
+</UserControl>

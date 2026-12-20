@@ -1,0 +1,180 @@
+﻿<UserControl x:Class="Ambertune.App.Views.TagBrowseView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Ambertune.App.ViewModels"
+             xmlns:controls="clr-namespace:Ambertune.App.Controls"
+             xmlns:lib="clr-namespace:Ambertune.Core.Library;assembly=Ambertune.Core"
+             xmlns:models="clr-namespace:Ambertune.Core.Models;assembly=Ambertune.Core"
+             xmlns:infra="clr-namespace:Ambertune.App.Infrastructure"
+             mc:Ignorable="d"
+             d:DesignWidth="1000" d:DesignHeight="600"
+             d:DataContext="{d:DesignInstance Type=vm:GenresViewModel}">
+    <!-- Genres and Years: the list on the left; the selected genre, year or decade on the right. -->
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Genre or year list -->
+        <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,1,0">
+            <!-- 28 px from the left, as Songs and Albums; the list's rows start at the title's edge with their pictures 10 px in, as the Songs tab's rows and covers. -->
+            <Grid Margin="28,26,4,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="{Binding PageTitle}" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Grid.Row="1" Text="{Binding CountText}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" />
+                <TextBox x:Name="SearchBox" Grid.Row="2" Margin="0,16,16,12"
+                         Style="{StaticResource SearchBoxStyle}" Tag="{Binding SearchHint}" AutomationProperties.Name="Search"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                <ListBox x:Name="GroupList" Grid.Row="3" Margin="0" Style="{StaticResource PlainListBoxStyle}" AutomationProperties.Name="{Binding ListName}"
+                         PreviewMouseLeftButtonDown="OnGroupPressed"
+                         ItemsSource="{Binding GroupsView}" SelectedItem="{Binding SelectedGroup}"
+                         SelectionChanged="OnGroupSelectionChanged">
+                    <ListBox.ItemContainerStyle>
+                        <!-- Rows from the title's edge, pictures 10 px in: as the Songs tab's rows and covers. -->
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource ListItemStyle}">
+                            <Setter Property="Padding" Value="10,6" />
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type lib:TagGroup}">
+                            <!-- Years sit under their decade, a little to the right. -->
+                            <Grid x:Name="Row" Background="Transparent" infra:CoverDrop.Target="{Binding}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <controls:CoverArt x:Name="Cover" Width="44" Height="44" Margin="0,2" CornerRadius="4" DecodeSize="48" CoverId="{Binding CoverId}" /> <!-- the size and place of a song's cover -->
+                                <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="NameText" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Summary}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Grid>
+                            <DataTemplate.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding Kind}" Value="{x:Static lib:TagGroupKind.Year}" />
+                                        <Condition Binding="{Binding IsUnknown}" Value="False" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter TargetName="Row" Property="Margin" Value="20,0,0,0" />
+                                    <Setter TargetName="Cover" Property="Width" Value="40" />
+                                    <Setter TargetName="Cover" Property="Height" Value="40" />
+                                    <Setter TargetName="Cover" Property="Margin" Value="0" />
+                                    <Setter TargetName="NameText" Property="FontWeight" Value="Normal" />
+                                </MultiDataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Grid.Row="3" Margin="0,20,16,0" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
+                           Visibility="{Binding ShowNoMatches, Converter={StaticResource BoolToVisibility}}">
+                    <Run Text="Nothing matches" /> <Run Text="{Binding SearchText, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                </TextBlock>
+            </Grid>
+        </Border>
+
+        <!-- The selected genre, year or decade: header, its albums (one row that scrolls sideways), its songs -->
+        <Grid Grid.Column="1">
+            <Grid Margin="32,28,16,0" Visibility="{Binding ShowDetail, Converter={StaticResource BoolToVisibility}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid Margin="0,0,12,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <!-- Drop a picture here to make it the genre's or year's own cover (its songs keep theirs). -->
+                    <controls:CoverArt Width="132" Height="132" CornerRadius="8" DecodeSize="132" CoverId="{Binding SelectedGroup.CoverId}"
+                                       Hint="Drop a picture here" infra:CoverDrop.Target="{Binding SelectedGroup}" AutomationProperties.Name="Cover" />
+                    <StackPanel Grid.Column="1" Margin="26,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding GroupLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBox Text="{Binding SelectedGroup.Name, Mode=OneWay}" Style="{StaticResource SelectableTextStyle}" FontSize="34"
+                                 FontWeight="Bold" Margin="0,4,0,0" TextWrapping="Wrap" MaxHeight="96" AutomationProperties.Name="Name" />
+                        <TextBlock x:Name="GroupSummaryText" Text="{Binding GroupSummary}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,0" />
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <Button Style="{StaticResource PrimaryButtonStyle}" Command="{Binding PlayAllCommand}" AutomationProperties.Name="Play these songs"
+                                    ToolTip="Play these songs from the top">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock Text="Play" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ShuffleAllCommand}" Margin="10,0,0,0"
+                                    AutomationProperties.Name="Shuffle these songs" ToolTip="Play these songs in random order">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8B1;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock Text="Shuffle" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource IconButtonStyle}" Content="&#xEB9F;" Margin="10,0,0,0" Click="OnSetCoverClick"
+                                    ToolTip="Cover options" AutomationProperties.Name="Cover options" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Grid.Row="1" Margin="0,22,0,0" Visibility="{Binding SelectedGroup.Albums.Count, Converter={StaticResource CountToVisibility}}">
+                    <TextBlock Text="Albums" Style="{StaticResource SectionHeaderStyle}" />
+                    <ScrollViewer x:Name="AlbumScroller" Margin="-12,4,12,0" Focusable="False"
+                                  HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" PreviewMouseWheel="OnAlbumsWheel">
+                        <ItemsControl ItemsSource="{Binding SelectedGroup.Albums}" ItemTemplate="{StaticResource AlbumTileTemplate}" Focusable="False"
+                                      AutomationProperties.Name="Albums" infra:AutomationTree.RefreshOnItemsChanged="True" infra:AlbumTiles.IsHost="True">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+
+                <TextBlock Grid.Row="2" Text="Songs" Style="{StaticResource SectionHeaderStyle}" Margin="0,16,0,8" />
+                <!-- Double-click or Enter plays; right-click for more; a column header sorts. -->
+                <controls:TrackDataGrid x:Name="SongGrid" Grid.Row="3" ItemsSource="{Binding SelectedTracks}" AutomationProperties.Name="Songs">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="64" CanUserResize="False" CanUserSort="False" CanUserReorder="False"> <!-- 44 + 2 x 10 padding -->
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type models:Track}">
+                                    <controls:CoverArt Width="44" Height="44" CornerRadius="4" DecodeSize="44" CoverId="{Binding CoverId}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <!-- Two headers over the title column: Title and Artist (under the title in the rows); each sorts by itself. -->
+                        <DataGridTemplateColumn SortMemberPath="Title" HeaderStyle="{StaticResource PartsColumnHeaderStyle}" Width="2.8*" CellTemplate="{StaticResource TitleArtistCellTemplate}">
+                            <DataGridTemplateColumn.Header>
+                                <controls:SortPartsHeader />
+                            </DataGridTemplateColumn.Header>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Album" Binding="{Binding Album}" Width="1.4*" ElementStyle="{StaticResource CellAlbumLinkStyle}" />
+                        <DataGridTextColumn x:Name="YearColumn" Header="Year" Binding="{Binding Year, Converter={StaticResource PositiveNumber}}" SortMemberPath="Year"
+                                            Width="64" ElementStyle="{StaticResource CellSecondaryTextStyle}" />
+                        <DataGridTextColumn x:Name="GenreColumn" Header="Genre" Binding="{Binding Genre}" Width="1*" ElementStyle="{StaticResource CellSecondaryTextStyle}" />
+                        <DataGridTemplateColumn Width="76" controls:StarRating.HeartColumn="76" CanUserResize="False" CanUserSort="False" CanUserReorder="False"
+                                                CellTemplate="{StaticResource LikeCellTemplate}" />
+                        <DataGridTextColumn Header="Time" Binding="{Binding Duration, Converter={StaticResource DurationConverter}}" SortMemberPath="Duration"
+                                            Width="72" ElementStyle="{StaticResource CellSecondaryTextStyle}" />
+                    </DataGrid.Columns>
+                </controls:TrackDataGrid>
+            </Grid>
+
+            <!-- An album opened from this page -->
+            <ContentControl Content="{Binding AlbumDetail}" Focusable="False"
+                            Visibility="{Binding AlbumDetail, Converter={StaticResource NotNullToVisibility}}" />
+
+            <TextBlock Text="{Binding NoSelectionText}" FontSize="16" Foreground="{DynamicResource TextSecondaryBrush}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Visibility="{Binding ShowNoSelection, Converter={StaticResource BoolToVisibility}}" />
+        </Grid>
+    </Grid>
+</UserControl>

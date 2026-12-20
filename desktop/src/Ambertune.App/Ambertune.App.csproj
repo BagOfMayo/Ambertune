@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- WPF desktop app (views, view models, theme). Produces Ambertune.exe. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Ambertune</AssemblyName>
+    <RootNamespace>Ambertune.App</RootNamespace>
+    <!-- Windows 10 2004 or later: gives access to Windows' media controls (media keys, the volume pop-up, the lock screen). -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <!-- The logo: Ambertune.exe's icon (Explorer, the taskbar, every window's title bar). -->
+    <ApplicationIcon>Assets\Ambertune.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ambertune.Core\Ambertune.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+    <PackageReference Include="VirtualizingWrapPanel" Version="2.5.4" />
+  </ItemGroup>
+
+</Project>

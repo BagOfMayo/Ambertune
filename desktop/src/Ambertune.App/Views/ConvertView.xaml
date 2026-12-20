@@ -1,0 +1,53 @@
+<UserControl x:Class="Ambertune.App.Views.ConvertView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Ambertune.App.ViewModels"
+             xmlns:views="clr-namespace:Ambertune.App.Views"
+             mc:Ignorable="d"
+             d:DesignWidth="900" d:DesignHeight="700"
+             d:DataContext="{d:DesignInstance Type=vm:ConvertViewModel}"
+             AllowDrop="True" DragEnter="OnDragOver" DragOver="OnDragOver" DragLeave="OnDragLeave" Drop="OnDrop">
+    <Grid Margin="28,26,16,0" Background="Transparent">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Video to MP3" Style="{StaticResource PageTitleStyle}" />
+        <TextBlock Grid.Row="1" Margin="0,4,12,0" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
+                   Text="Turn the sound of a video into an MP3 in your music folder. It all happens on this PC: no internet needed." />
+
+        <!-- Drop zone -->
+        <Grid Grid.Row="2" Margin="0,20,12,0" MinHeight="170">
+            <Rectangle x:Name="DropOutline" RadiusX="12" RadiusY="12" StrokeThickness="1.5" StrokeDashArray="5 4"
+                       Stroke="{DynamicResource DividerBrush}" Fill="{DynamicResource SurfaceBrush}" />
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24,20">
+                <TextBlock Text="&#xE714;" FontFamily="{StaticResource IconFont}" FontSize="30" Foreground="{DynamicResource AccentBrush}"
+                           HorizontalAlignment="Center" />
+                <TextBlock Text="Drop video files here" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,10,0,0" />
+                <Button Style="{StaticResource PrimaryButtonStyle}" Content="Choose videos…" Command="{Binding ChooseVideosCommand}"
+                        HorizontalAlignment="Center" Margin="0,14,0,0" Padding="20,8" AutomationProperties.Name="Choose videos" />
+                <TextBlock Text="{Binding FormatsText}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"
+                           TextAlignment="Center" Margin="0,12,0,0" MaxWidth="560" />
+            </StackPanel>
+        </Grid>
+
+        <views:ImportOptionsBar Grid.Row="3" DataContext="{Binding Options}" Margin="0,16,12,0" />
+
+        <!-- Which converter is used; FFmpeg is optional. -->
+        <StackPanel Grid.Row="4" Margin="0,4,12,0">
+            <TextBlock Text="{Binding EngineText}" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" TextWrapping="Wrap" />
+            <Border Margin="0,6,0,0" Visibility="{Binding Tools.Ffmpeg.IsInstalled, Converter={StaticResource InverseBoolToVisibility}}">
+                <views:ToolEntryView DataContext="{Binding Tools.Ffmpeg}" />
+            </Border>
+        </StackPanel>
+
+        <views:ImportJobList Grid.Row="5" DataContext="{Binding Queue}" Margin="0,20,0,0" />
+    </Grid>
+</UserControl>

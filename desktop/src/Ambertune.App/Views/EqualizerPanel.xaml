@@ -1,0 +1,186 @@
+﻿<UserControl x:Class="Ambertune.App.Views.EqualizerPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="600" Foreground="{DynamicResource TextPrimaryBrush}" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True"
+             AutomationProperties.Name="Equalizer panel">
+    <UserControl.Resources>
+        <!-- One band: a vertical slider from -12 dB (bottom) to +12 dB (top), with a mark at 0 dB. -->
+        <Style x:Key="BandSliderStyle" TargetType="Slider">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Orientation" Value="Vertical" />
+            <Setter Property="Minimum" Value="-12" />
+            <Setter Property="Maximum" Value="12" />
+            <Setter Property="SmallChange" Value="0.5" />
+            <Setter Property="LargeChange" Value="3" />
+            <Setter Property="TickFrequency" Value="0.5" />
+            <Setter Property="IsSnapToTickEnabled" Value="True" />
+            <Setter Property="IsMoveToPointEnabled" Value="True" />
+            <Setter Property="Height" Value="150" />
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Background="Transparent">
+                            <Border Width="4" CornerRadius="2" HorizontalAlignment="Center" Margin="0,7" Background="{DynamicResource SliderTrackBrush}" />
+                            <Border Width="14" Height="1" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{DynamicResource TextMutedBrush}" />
+                            <Track x:Name="PART_Track" Orientation="Vertical">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False" Background="Transparent">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Background="Transparent" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False" Background="Transparent">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Background="Transparent" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb x:Name="Thumb" Width="16" Height="16">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Ellipse x:Name="Knob" Fill="{DynamicResource TextPrimaryBrush}" />
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource AccentBrush}" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource AccentBrush}" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Thumb" Property="Width" Value="19" />
+                                <Setter TargetName="Thumb" Property="Height" Value="19" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- The equalizer, sliding up at the bottom right over the page (left of the queue panel when that's open). Changes are
+         heard at once; Save keeps them; Cancel, ✕, Esc or the player bar's equalizer button puts back what was there. -->
+    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource PopupBorderBrush}" BorderThickness="1,1,1,0"
+            CornerRadius="12,12,0,0">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="24" ShadowDepth="0" Opacity="0.35" Color="Black" />
+        </Border.Effect>
+        <StackPanel Margin="20,14,20,16">
+            <!-- Equalizer · preset · reset · ✕ -->
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource SmallIconButtonStyle}" Content="&#xE711;" FontSize="11" Click="OnCancel"
+                        ToolTip="Close without saving (Esc)" AutomationProperties.Name="Close the equalizer" />
+                <Button x:Name="ResetButton" DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" Content="Reset to flat" Padding="12,5"
+                        FontSize="12.5" Margin="0,0,10,0" Click="OnReset" AutomationProperties.Name="Reset to flat" ToolTip="Put every slider back to 0 dB" />
+                <Button x:Name="PresetButton" DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" Padding="12,5" FontSize="12.5"
+                        Margin="0,0,8,0" Click="OnPresetClick" AutomationProperties.Name="Preset" ToolTip="Choose ready-made settings">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Preset: " Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock x:Name="PresetText" Text="Flat" FontWeight="SemiBold" />
+                        <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="10" VerticalAlignment="Center" Margin="8,1,0,0" />
+                    </StackPanel>
+                </Button>
+                <TextBlock Text="Equalizer" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"
+                           ToolTip="Boost or cut the bass, the middle and the treble. You hear the changes right away. Double-click a slider to put it back to 0." />
+            </DockPanel>
+
+            <!-- The bands on or off, and mono (it works with the equalizer on or off). -->
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <CheckBox x:Name="EnabledBox" Style="{StaticResource OptionCheckBoxStyle}" Padding="12,8"
+                          AutomationProperties.Name="Equalizer on" Checked="OnEnabledChanged" Unchecked="OnEnabledChanged"
+                          ToolTip="Off: the sliders do nothing. Moving one turns it on.">
+                    <TextBlock Text="Equalizer on" FontWeight="SemiBold" />
+                </CheckBox>
+                <CheckBox x:Name="MonoBox" Grid.Column="2" Style="{StaticResource OptionCheckBoxStyle}" Padding="12,8"
+                          AutomationProperties.Name="Mono" Checked="OnMonoChanged" Unchecked="OnMonoChanged"
+                          ToolTip="Both ears hear everything: for songs with instruments only on the left or the right">
+                    <TextBlock Text="Mono" FontWeight="SemiBold" />
+                </CheckBox>
+            </Grid>
+
+            <!-- The scale on the left, then one column per band: its value, its slider and its frequency. -->
+            <Grid Margin="0,10,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid Margin="0,24,8,24" Height="150" VerticalAlignment="Top">
+                    <TextBlock Text="+12 dB" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Top" HorizontalAlignment="Right" />
+                    <TextBlock Text="0" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                    <TextBlock Text="−12 dB" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Bottom" HorizontalAlignment="Right" />
+                </Grid>
+                <UniformGrid x:Name="Bands" Grid.Column="1" Rows="1" />
+            </Grid>
+
+            <!-- With a song: save for every song, or only for it (it's marked in song lists, and these are used while it plays). -->
+            <StackPanel x:Name="ScopeArea" Margin="0,8,0,0" Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <!-- Both options alike: the choice on the first line, what it means under it (so they line up). -->
+                    <RadioButton x:Name="EverySongOption" Style="{StaticResource OptionRadioButtonStyle}" GroupName="EqualizerScope" Padding="12,8"
+                                 AutomationProperties.Name="Every song">
+                        <StackPanel>
+                            <TextBlock Text="Save for every song" FontWeight="SemiBold" />
+                            <TextBlock x:Name="EverySongText" Text="Except songs with settings of their own" FontSize="12" TextTrimming="CharacterEllipsis"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="ThisSongOption" Grid.Column="2" Style="{StaticResource OptionRadioButtonStyle}" GroupName="EqualizerScope"
+                                 Padding="12,8" AutomationProperties.Name="Only this song">
+                        <RadioButton.ToolTip>
+                            <TextBlock>
+                                <Run Text="Used while this song plays; marked with" /> <Run Text="&#xE9E9;" FontFamily="{StaticResource IconFont}" /> <Run Text="in song lists" />
+                            </TextBlock>
+                        </RadioButton.ToolTip>
+                        <StackPanel>
+                            <TextBlock Text="Save only for this song" FontWeight="SemiBold" />
+                            <TextBlock x:Name="SongText" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondaryBrush}"
+                                       Margin="0,2,0,0" />
+                        </StackPanel>
+                    </RadioButton>
+                </Grid>
+                <TextBlock x:Name="NotPlayingText" FontSize="12" FontStyle="Italic" TextWrapping="Wrap" Margin="2,6,0,0" Visibility="Collapsed"
+                           Foreground="{DynamicResource TextSecondaryBrush}" Text="This song isn't playing: play it to hear the changes." />
+            </StackPanel>
+
+            <DockPanel Margin="0,12,0,0">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="CancelButton" Content="Cancel" Style="{StaticResource SecondaryButtonStyle}" Padding="18,7" FontSize="13" Click="OnCancel"
+                            AutomationProperties.Name="Cancel the equalizer" />
+                    <Button Content="Save" Style="{StaticResource PrimaryButtonStyle}" Padding="18,7" FontSize="13" Margin="10,0,0,0"
+                            Click="OnSave" AutomationProperties.Name="Save the equalizer" />
+                </StackPanel>
+                <Button x:Name="RemoveOwnButton" Style="{StaticResource LinkButtonStyle}" Foreground="{DynamicResource AccentBrush}"
+                        Content="Remove this song's own settings" HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed"
+                        Click="OnRemoveOwn" ToolTip="The song plays with the settings for every song again"
+                        AutomationProperties.Name="Remove this song's own settings" />
+            </DockPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

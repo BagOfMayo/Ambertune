@@ -1,0 +1,663 @@
+{
+  "now": "2026-12-01T12:00:00.0000000Z",
+  "songs": [
+    {
+      "path": "C:\\Music\\Neon Harbor\\Night\\01 Afterglow.mp3",
+      "title": "Afterglow",
+      "artist": "Neon Harbor",
+      "album": "Night",
+      "genre": "Synthwave; Rock",
+      "year": 2021,
+      "track": 1,
+      "disc": 1,
+      "seconds": 214,
+      "addedDaysAgo": 3,
+      "liked": true
+    },
+    {
+      "path": "C:\\Music\\Neon Harbor\\Night\\02 Static Hearts.flac",
+      "title": "Static Hearts",
+      "artist": "Neon Harbor",
+      "album": "Night",
+      "genre": "Rock",
+      "year": 2021,
+      "track": 2,
+      "disc": 1,
+      "seconds": 180,
+      "addedDaysAgo": 3,
+      "liked": false
+    },
+    {
+      "path": "C:\\Music\\Ferns\\Moss\\01 Morning Dew.mp3",
+      "title": "Morning Dew",
+      "artist": "The Quiet Ferns",
+      "album": "Moss & Light",
+      "genre": "Folk",
+      "year": 2019,
+      "track": 1,
+      "disc": 1,
+      "seconds": 260,
+      "addedDaysAgo": 40,
+      "liked": true
+    },
+    {
+      "path": "C:\\Music\\Ferns\\Moss\\02 Café Lanterns.mp3",
+      "title": "Café Lanterns",
+      "artist": "The Quiet Ferns",
+      "album": "Moss & Light",
+      "genre": "folk, Indie",
+      "year": 2019,
+      "track": 2,
+      "disc": 1,
+      "seconds": 199,
+      "addedDaysAgo": 40,
+      "liked": false
+    },
+    {
+      "path": "C:\\Music\\Copper\\Tidal\\01 Low Tide.m4a",
+      "title": "Low Tide",
+      "artist": "copper coast",
+      "album": "Tidal",
+      "genre": "ROCK",
+      "year": 2015,
+      "track": 1,
+      "disc": 2,
+      "seconds": 305,
+      "addedDaysAgo": 400,
+      "liked": false
+    },
+    {
+      "path": "C:\\Music\\Copper\\Tidal\\02 Saltwater.mp3",
+      "title": "Saltwater",
+      "artist": "Copper Coast",
+      "album": "Tidal",
+      "genre": "",
+      "year": 2015,
+      "track": 2,
+      "disc": 1,
+      "seconds": 95,
+      "addedDaysAgo": 400,
+      "liked": false
+    },
+    {
+      "path": "C:\\Music\\Loose\\Électro Song.wav",
+      "title": "Électro Song",
+      "artist": "Ｗｉｄｅ Band",
+      "album": "Unknown Album",
+      "genre": "Électro",
+      "year": 0,
+      "track": 0,
+      "disc": 0,
+      "seconds": 3600,
+      "addedDaysAgo": 1,
+      "liked": true
+    },
+    {
+      "path": "C:\\Music\\Loose\\love me.ogg",
+      "title": "love me",
+      "artist": "Zed",
+      "album": "Unknown Album",
+      "genre": "Pop",
+      "year": 1999,
+      "track": 0,
+      "disc": 0,
+      "seconds": 150,
+      "addedDaysAgo": 10,
+      "liked": false
+    }
+  ],
+  "plays": [
+    [
+      0,
+      1,
+      200
+    ],
+    [
+      0,
+      2,
+      200
+    ],
+    [
+      0,
+      50,
+      200
+    ],
+    [
+      2,
+      5,
+      130
+    ],
+    [
+      4,
+      100,
+      300
+    ],
+    [
+      1,
+      1,
+      90
+    ],
+    [
+      7,
+      0,
+      75
+    ]
+  ],
+  "shortListens": [
+    [
+      3,
+      40
+    ],
+    [
+      5,
+      20
+    ],
+    [
+      1,
+      15
+    ]
+  ],
+  "sets": [
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [],
+        "order": "Artist",
+        "seed": 0
+      },
+      "songs": [
+        5,
+        4,
+        0,
+        1,
+        2,
+        3,
+        6,
+        7
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [
+          {
+            "field": "Genre",
+            "operator": "Is",
+            "value": "rock",
+            "value2": ""
+          }
+        ],
+        "order": "Artist",
+        "seed": 0
+      },
+      "songs": [
+        4,
+        0,
+        1
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [
+          {
+            "field": "Genre",
+            "operator": "Contains",
+            "value": "electro",
+            "value2": ""
+          }
+        ],
+        "order": "Title",
+        "seed": 0
+      },
+      "songs": [
+        6
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [
+          {
+            "field": "Title",
+            "operator": "StartsWith",
+            "value": "cafe",
+            "value2": ""
+          }
+        ],
+        "order": "Artist",
+        "seed": 0
+      },
+      "songs": [
+        3
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [
+          {
+            "field": "Artist",
+            "operator": "Is",
+            "value": "wide band",
+            "value2": ""
+          }
+        ],
+        "order": "Artist",
+        "seed": 0
+      },
+      "songs": [
+        6
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [
+          {
+            "field": "Artist",
+            "operator": "DoesNotContain",
+            "value": "coast",
+            "value2": ""
+          },
+          {
+            "field": "Album",
+            "operator": "IsNot",
+            "value": "night",
+            "value2": ""
+          }
+        ],
+        "order": "Album",
+        "seed": 0
+      },
+      "songs": [
+        2,
+        3,
+        6,
+        7
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": false,
+        "rules": [
+          {
+            "field": "Year",
+            "operator": "Between",
+            "value": "2016",
+            "value2": "2020"
+          },
+          {
+            "field": "Year",
+            "operator": "Is",
+            "value": "0",
+            "value2": ""
+          }
+        ],
+        "order": "Newest",
+        "seed": 0
+      },
+      "songs": [
+        2,
+        3,
+        6
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [
+          {
+            "field": "Year",
+            "operator": "AtMost",
+            "value": "2015",
+            "value2": ""
+          },
+          {
+            "field": "Year",
+            "operator": "IsNot",
+            "value": "0",
+            "value2": ""
+          }
+        ],
+        "order": "Oldest",
+        "seed": 0
+      },
+      "songs": [
+        7,
+        5,
+        4
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [
+          {
+            "field": "Liked",
+            "operator": "Is",
+            "value": "",
+            "value2": ""
+          }
+        ],
+        "order": "RecentlyAdded",
+        "seed": 0
+      },
+      "songs": [
+        6,
+        0,
+        2
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [
+          {
+            "field": "Liked",
+            "operator": "IsNot",
+            "value": "",
+            "value2": ""
+          }
+        ],
+        "order": "Longest",
+        "seed": 0
+      },
+      "songs": [
+        4,
+        3,
+        1,
+        7,
+        5
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [
+          {
+            "field": "Plays",
+            "operator": "AtLeast",
+            "value": "1",
+            "value2": ""
+          }
+        ],
+        "order": "MostPlayed",
+        "seed": 0
+      },
+      "songs": [
+        0,
+        7,
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [],
+        "limit": 5,
+        "order": "LeastPlayed",
+        "seed": 0
+      },
+      "songs": [
+        5,
+        3,
+        6,
+        4,
+        2
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [
+          {
+            "field": "LastPlayed",
+            "operator": "InTheLast",
+            "value": "7",
+            "value2": ""
+          }
+        ],
+        "order": "LastPlayed",
+        "seed": 0
+      },
+      "songs": [
+        7,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [
+          {
+            "field": "LastPlayed",
+            "operator": "NotInTheLast",
+            "value": "7",
+            "value2": ""
+          }
+        ],
+        "order": "Artist",
+        "seed": 0
+      },
+      "songs": [
+        5,
+        4,
+        3,
+        6
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [
+          {
+            "field": "Added",
+            "operator": "InTheLast",
+            "value": "30",
+            "value2": ""
+          }
+        ],
+        "order": "Shortest",
+        "seed": 0
+      },
+      "songs": [
+        7,
+        1,
+        0,
+        6
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [
+          {
+            "field": "Length",
+            "operator": "Between",
+            "value": "3",
+            "value2": "4:30"
+          }
+        ],
+        "order": "Artist",
+        "seed": 0
+      },
+      "songs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [
+          {
+            "field": "Length",
+            "operator": "AtLeast",
+            "value": "1:00:00",
+            "value2": ""
+          }
+        ],
+        "order": "Artist",
+        "seed": 0
+      },
+      "songs": [
+        6
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [
+          {
+            "field": "TimePlayed",
+            "operator": "AtLeast",
+            "value": "1.5",
+            "value2": ""
+          }
+        ],
+        "order": "MostTimePlayed",
+        "seed": 0
+      },
+      "songs": [
+        0,
+        4,
+        2,
+        1
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [],
+        "order": "LeastTimePlayed",
+        "seed": 0
+      },
+      "songs": [
+        6,
+        5,
+        3,
+        7,
+        1,
+        2,
+        4,
+        0
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [
+          {
+            "field": "FileType",
+            "operator": "Is",
+            "value": ".MP3",
+            "value2": ""
+          }
+        ],
+        "order": "Artist",
+        "seed": 0
+      },
+      "songs": [
+        5,
+        0,
+        2,
+        3
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [
+          {
+            "field": "FileType",
+            "operator": "IsNot",
+            "value": "mp3",
+            "value2": ""
+          }
+        ],
+        "order": "Random",
+        "seed": 42
+      },
+      "songs": [
+        6,
+        4,
+        7,
+        1
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [],
+        "order": "Random",
+        "seed": -7
+      },
+      "songs": [
+        2,
+        0,
+        3,
+        6,
+        4,
+        7,
+        5,
+        1
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [
+          {
+            "field": "Genre",
+            "operator": "Contains",
+            "value": "",
+            "value2": ""
+          },
+          {
+            "field": "Year",
+            "operator": "AtLeast",
+            "value": "x",
+            "value2": ""
+          }
+        ],
+        "order": "Artist",
+        "seed": 0
+      },
+      "songs": [
+        5,
+        4,
+        0,
+        1,
+        2,
+        3,
+        6,
+        7
+      ]
+    },
+    {
+      "rules": {
+        "matchAll": true,
+        "rules": [],
+        "order": "Artist",
+        "seed": 0
+      },
+      "songs": [
+        5,
+        4,
+        0,
+        1,
+        2,
+        3,
+        6,
+        7
+      ]
+    }
+  ]
+}

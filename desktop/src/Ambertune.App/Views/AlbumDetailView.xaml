@@ -1,0 +1,101 @@
+<UserControl x:Class="Ambertune.App.Views.AlbumDetailView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Ambertune.App.ViewModels"
+             xmlns:controls="clr-namespace:Ambertune.App.Controls"
+             xmlns:infra="clr-namespace:Ambertune.App.Infrastructure"
+             xmlns:models="clr-namespace:Ambertune.Core.Models;assembly=Ambertune.Core"
+             mc:Ignorable="d"
+             d:DesignWidth="900" d:DesignHeight="600"
+             d:DataContext="{d:DesignInstance Type=vm:AlbumDetailViewModel}">
+    <Grid Margin="20,16,16,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Button Style="{StaticResource IconButtonStyle}" Content="&#xE72B;" HorizontalAlignment="Left"
+                Command="{Binding BackCommand}" ToolTip="Back" AutomationProperties.Name="Back" />
+
+        <!-- Header, in a rounded rectangle that glows in the cover's colour (Settings › Appearance). -->
+        <Grid Grid.Row="1" Margin="0,8,0,20">
+        <controls:CoverGlow Place="AlbumPage" CornerRadius="14" CoverId="{Binding Album.CoverId}" Strength="0.75" EndStrength="0.1" StartPoint="0,0" EndPoint="1,1"
+                            AutomationProperties.Name="Cover colour" />
+        <Grid Margin="22">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <!-- Drop a picture here to make it the album's own cover (its songs keep theirs). -->
+            <controls:CoverArt Width="200" Height="200" CornerRadius="8" DecodeSize="200" CoverId="{Binding Album.CoverId}"
+                               Hint="Drop a picture here" infra:CoverDrop.Target="{Binding Album}" AutomationProperties.Name="Album cover" />
+            <StackPanel Grid.Column="1" Margin="28,0,0,0" VerticalAlignment="Bottom">
+                <TextBlock Text="ALBUM" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBox Text="{Binding Album.Title, Mode=OneWay}" Style="{StaticResource SelectableTextStyle}" FontSize="36" FontWeight="Bold"
+                         Margin="0,6,0,0" TextWrapping="Wrap" MaxHeight="100" />
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Style="{StaticResource LinkButtonStyle}" Content="{Binding Album.Artist}" FontWeight="SemiBold"
+                            Command="{Binding OpenArtistCommand}" ToolTip="Go to artist" AutomationProperties.Name="Album artist">
+                        <Button.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Copy artist name" Click="OnCopyArtist" />
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                    <TextBlock Text=" · " Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                    <Button Style="{StaticResource PrimaryButtonStyle}" Command="{Binding PlayAllCommand}" AutomationProperties.Name="Play album">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="Play" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ShuffleAllCommand}" Margin="10,0,0,0" AutomationProperties.Name="Shuffle album">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8B1;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="Shuffle" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <controls:LikeButton x:Name="LikeAlbumButton" Width="36" Height="36" FontSize="17" Margin="14,0,0,0"
+                                         Item="{Binding Album}" IsLiked="{Binding Album.IsLiked}" LikeText="Like album" />
+                    <Button Style="{StaticResource IconButtonStyle}" Content="&#xEB9F;" Margin="4,0,0,0" Click="OnSetCoverClick"
+                            ToolTip="Cover options" AutomationProperties.Name="Cover options" />
+                    <Button Style="{StaticResource IconButtonStyle}" Content="&#xE70F;" Margin="4,0,0,0" Click="OnEditInfoClick"
+                            ToolTip="Edit the info of all songs (F2 edits the selected songs)" AutomationProperties.Name="Edit album info" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+        </Grid>
+
+        <!-- Tracklist in album order (sorting off so the order always matches what plays) -->
+        <controls:TrackDataGrid Grid.Row="2" Margin="8,2,0,0" ItemsSource="{Binding Album.Tracks}" CanUserSortColumns="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="#" Binding="{Binding TrackNumber, Converter={StaticResource PositiveNumber}}" Width="48"
+                                    ElementStyle="{StaticResource CellSecondaryTextStyle}" />
+                <!-- Each song's own cover (songs on one album can have different covers) -->
+                <DataGridTemplateColumn Width="64" CanUserResize="False" CanUserSort="False" CanUserReorder="False"> <!-- 44 + 2 x 10 padding -->
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type models:Track}">
+                            <controls:CoverArt Width="44" Height="44" CornerRadius="4" DecodeSize="44" CoverId="{Binding CoverId}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <!-- Two headers over the title column: Title and Artist (under the title in the rows); each sorts by itself. -->
+                <DataGridTemplateColumn SortMemberPath="Title" HeaderStyle="{StaticResource PartsColumnHeaderStyle}" Width="2.8*" CellTemplate="{StaticResource TitleArtistCellTemplate}">
+                    <DataGridTemplateColumn.Header>
+                        <controls:SortPartsHeader />
+                    </DataGridTemplateColumn.Header>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Width="76" controls:StarRating.HeartColumn="76" CanUserResize="False" CanUserSort="False" CanUserReorder="False"
+                                        CellTemplate="{StaticResource LikeCellTemplate}" />
+                <DataGridTextColumn Header="Time" Binding="{Binding Duration, Converter={StaticResource DurationConverter}}" Width="72"
+                                    ElementStyle="{StaticResource CellSecondaryTextStyle}" />
+            </DataGrid.Columns>
+        </controls:TrackDataGrid>
+    </Grid>
+</UserControl>

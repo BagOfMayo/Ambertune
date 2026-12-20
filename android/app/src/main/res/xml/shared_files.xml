@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What "Report a problem" can share: only the log folder (logs/ambertune.log), when the user shares it. -->
+<paths>
+    <files-path name="logs" path="logs/" />
+</paths>

@@ -1,0 +1,135 @@
+<UserControl x:Class="Ambertune.App.Views.ShortcutsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Ambertune.App.ViewModels"
+             mc:Ignorable="d"
+             d:DesignWidth="900" d:DesignHeight="600"
+             d:DataContext="{d:DesignInstance Type=vm:ShortcutsViewModel}">
+    <UserControl.Resources>
+        <!-- A key ("Ctrl") as a key cap; the "+" between keys as plain text. -->
+        <DataTemplate x:Key="TokenTemplate" DataType="{x:Type vm:ShortcutToken}">
+            <Border x:Name="Cap" MinWidth="26" Padding="7,2,7,3" Margin="0,0,0,4" CornerRadius="5" BorderThickness="1,1,1,2"
+                    Background="{DynamicResource SurfaceHoverBrush}" BorderBrush="{DynamicResource PopupBorderBrush}">
+                <TextBlock x:Name="Label" Text="{Binding Text}" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsKey}" Value="False">
+                    <Setter TargetName="Cap" Property="Background" Value="Transparent" />
+                    <Setter TargetName="Cap" Property="BorderThickness" Value="0" />
+                    <Setter TargetName="Cap" Property="MinWidth" Value="0" />
+                    <Setter TargetName="Cap" Property="Padding" Value="5,3,5,3" />
+                    <Setter TargetName="Label" Property="FontWeight" Value="Normal" />
+                    <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- A combination stays on one line; "or" comes before an alternative. -->
+        <DataTemplate x:Key="ComboTemplate" DataType="{x:Type vm:ShortcutCombo}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="or" Foreground="{DynamicResource TextMutedBrush}" Margin="6,3,6,0"
+                           Visibility="{Binding ShowOr, Converter={StaticResource BoolToVisibility}}" />
+                <ItemsControl ItemsSource="{Binding Tokens}" ItemTemplate="{StaticResource TokenTemplate}" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="ShortcutTemplate" DataType="{x:Type vm:Shortcut}">
+            <Grid Margin="0,0,0,8" AutomationProperties.Name="{Binding SpokenText}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="186" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ItemsControl ItemsSource="{Binding Combos}" ItemTemplate="{StaticResource ComboTemplate}" Focusable="False" Margin="0,0,12,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" Margin="0,3,0,0" Foreground="{DynamicResource TextSecondaryBrush}" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Margin="28,26,8,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,20,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Keyboard shortcuts" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"
+                           Text="F1 opens this page from anywhere, and goes back. While you type in a box, keys like Space, Ctrl+Z and Ctrl+C work on the text." />
+                <!-- The short tour again (it was shown at the first start). -->
+                <Button Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Left" Margin="0,14,0,0" Padding="16,7"
+                        Command="{Binding TakeTourCommand}" ToolTip="A quick look around Ambertune, step by step" AutomationProperties.Name="Take the tour again">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE7BE;" FontFamily="{StaticResource IconFont}" FontSize="15" VerticalAlignment="Center" Margin="0,0,9,0" />
+                        <TextBlock Text="Take the tour again" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <TextBox x:Name="SearchBox" Grid.Column="1" Width="300" VerticalAlignment="Top" Margin="20,0,0,0"
+                     Style="{StaticResource SearchBoxStyle}" Tag="Find a shortcut" AutomationProperties.Name="Find a shortcut"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <Grid>
+                <!-- Groups flow into two columns when there's room. -->
+                <ItemsControl ItemsSource="{Binding Groups}" Focusable="False" Margin="0,0,0,40">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:ShortcutGroup}">
+                            <Border Width="450" Margin="0,0,20,20" Padding="18,16,18,10" CornerRadius="10" Background="{DynamicResource SurfaceBrush}"
+                                    AutomationProperties.Name="{Binding Title}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Where}" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Where}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <ItemsControl ItemsSource="{Binding Shortcuts}" ItemTemplate="{StaticResource ShortcutTemplate}" Focusable="False" Margin="0,12,0,0" />
+                                        <!-- The global shortcuts can be changed: to Settings, at that section (bottom right). -->
+                                        <Button Content="Change" Style="{StaticResource SecondaryButtonStyle}" Padding="14,5" FontSize="13"
+                                                HorizontalAlignment="Right" Margin="0,4,0,6"
+                                                Visibility="{Binding CanChange, Converter={StaticResource BoolToVisibility}}"
+                                                Command="{Binding DataContext.ChangeGlobalShortcutsCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                ToolTip="Change them in Settings" AutomationProperties.Name="Change the global shortcuts" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="No shortcut matches that." Foreground="{DynamicResource TextSecondaryBrush}" Margin="2,8,0,0"
+                           Visibility="{Binding ShowNoMatches, Converter={StaticResource BoolToVisibility}}" />
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

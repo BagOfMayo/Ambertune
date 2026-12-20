@@ -1,0 +1,790 @@
+﻿<Window x:Class="Ambertune.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Settings" Style="{StaticResource RoundedDialogStyle}" Width="572" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource SurfaceBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True">
+    <Window.Resources>
+        <!-- A section's heading: click it (or the arrow on the right) to fold the section out or back; folded at first. -->
+        <Style x:Key="SectionHeaderStyle" TargetType="ToggleButton">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border Background="Transparent" Padding="0,14">
+                            <Grid>
+                                <ContentPresenter VerticalAlignment="Center" TextElement.FontSize="15" TextElement.FontWeight="SemiBold" />
+                                <TextBlock x:Name="Chevron" FontFamily="{StaticResource IconFont}" Text="&#xE70D;" FontSize="12"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" RenderTransformOrigin="0.5,0.5">
+                                </TextBlock>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Chevron" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <RotateTransform Angle="180" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chevron" Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                            </Trigger>
+                            <!-- Gold for the section chosen last (clicked or reached with the keyboard) while it's open,
+                                 also while its settings are changed; folding it goes back to plain. The pinned copy
+                                 takes the Tag of the heading it stands for. -->
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="Tag" Value="lit" />
+                                    <Condition Property="IsChecked" Value="True" />
+                                </MultiTrigger.Conditions>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="Chevron" Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- An accent colour to choose: a ring shows the one chosen (as the profile colours). -->
+        <Style x:Key="AccentSwatchStyle" TargetType="ListBoxItem">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+            <Setter Property="ToolTip" Value="{Binding Tip}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid Width="38" Height="38" Margin="0,0,4,0" Background="Transparent" Cursor="Hand">
+                            <Ellipse x:Name="Ring" Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="2" Visibility="Hidden" />
+                            <Ellipse Margin="6" Fill="{Binding Brush}" />
+                            <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="{Binding GlyphBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+    <!-- Scrolls when the screen is too small for everything. -->
+    <ScrollViewer x:Name="SettingsScroller" VerticalScrollBarVisibility="Auto" Focusable="False" ScrollChanged="OnSettingsScrolled">
+    <StackPanel Margin="24,20,24,0">
+        <TextBlock Text="Settings" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,6" />
+
+        <!-- Choosing one shows it right away; Cancel goes back to the theme you had. -->
+        <ToggleButton x:Name="AppearanceSection" Style="{StaticResource SectionHeaderStyle}" Content="Appearance"
+                      AutomationProperties.Name="Appearance" />
+        <StackPanel x:Name="AppearanceSectionBody" Margin="0,0,0,20"
+                    Visibility="{Binding IsChecked, ElementName=AppearanceSection, Converter={StaticResource BoolToVisibility}}">
+            <UniformGrid Columns="3" Margin="0,8,0,0">
+                <RadioButton x:Name="DarkThemeOption" Style="{StaticResource OptionRadioButtonStyle}" GroupName="Theme" Margin="0,0,5,0"
+                             AutomationProperties.Name="Dark theme" Checked="OnThemeChosen">
+                    <StackPanel>
+                        <Border Height="34" CornerRadius="5" Background="#FF121214" BorderBrush="#FF38383F" BorderThickness="1" Margin="0,0,0,8">
+                            <Ellipse x:Name="DarkThemeDot" Width="12" Height="12" Fill="#FFE8B04B" HorizontalAlignment="Left" Margin="8,0,0,0" />
+                        </Border>
+                        <TextBlock Text="Dark" FontWeight="SemiBold" />
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="LightThemeOption" Style="{StaticResource OptionRadioButtonStyle}" GroupName="Theme" Margin="5,0"
+                             AutomationProperties.Name="Light theme" Checked="OnThemeChosen">
+                    <StackPanel>
+                        <Border Height="34" CornerRadius="5" Background="#FFFFFFFF" BorderBrush="#FFD9D9DE" BorderThickness="1" Margin="0,0,0,8">
+                            <Ellipse x:Name="LightThemeDot" Width="12" Height="12" Fill="#FFA16207" HorizontalAlignment="Left" Margin="8,0,0,0" />
+                        </Border>
+                        <TextBlock Text="Light" FontWeight="SemiBold" />
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="SystemThemeOption" Style="{StaticResource OptionRadioButtonStyle}" GroupName="Theme" Margin="5,0,0,0"
+                             AutomationProperties.Name="Same as Windows" Checked="OnThemeChosen">
+                    <StackPanel>
+                        <Border Height="34" CornerRadius="5" BorderBrush="{DynamicResource PopupBorderBrush}" BorderThickness="1" Margin="0,0,0,8"
+                                ClipToBounds="True">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#FF121214" Offset="0.5" />
+                                    <GradientStop Color="#FFFFFFFF" Offset="0.5" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <TextBlock Text="Same as Windows" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    </StackPanel>
+                </RadioButton>
+            </UniformGrid>
+            <TextBlock x:Name="SystemThemeHint" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="2,8,0,0" />
+            <!-- The accent colour: gold, a preset, Windows' accent colour, or any colour. Shown right away; Cancel goes back. -->
+            <StackPanel x:Name="AccentOptions" Margin="2,16,0,0">
+                <TextBlock Text="Accent colour" FontWeight="SemiBold" />
+                <TextBlock Text="Buttons, links, the playing song, selected songs and ticks. Each theme gets a shade of it that's easy to read; the logo stays gold."
+                           Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                <ListBox x:Name="AccentList" Margin="-6,6,0,0" Background="Transparent" BorderThickness="0"
+                         ItemContainerStyle="{StaticResource AccentSwatchStyle}" SelectionChanged="OnAccentChosen"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Accent colour">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                </ListBox>
+                <!-- Custom: a hue to drag along, or a colour code. -->
+                <Grid x:Name="CustomAccentPanel" Margin="0,8,0,0" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid x:Name="HueStrip" Height="26" VerticalAlignment="Center" Background="Transparent" Cursor="Hand" Focusable="True"
+                          FocusVisualStyle="{x:Null}" AutomationProperties.Name="Hue: drag, or use the arrow keys"
+                          MouseLeftButtonDown="OnHueDown" MouseMove="OnHueMove" MouseLeftButtonUp="OnHueUp" KeyDown="OnHueKey">
+                        <Border Height="12" CornerRadius="6" VerticalAlignment="Center">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#FFF25C5C" Offset="0" />
+                                    <GradientStop Color="#FFF2C35C" Offset="0.1667" />
+                                    <GradientStop Color="#FF9DF25C" Offset="0.3333" />
+                                    <GradientStop Color="#FF5CF2C3" Offset="0.5" />
+                                    <GradientStop Color="#FF5C9DF2" Offset="0.6667" />
+                                    <GradientStop Color="#FFC35CF2" Offset="0.8333" />
+                                    <GradientStop Color="#FFF25C5C" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <Canvas>
+                            <Ellipse x:Name="HueThumb" Width="20" Height="20" Canvas.Top="3" StrokeThickness="3"
+                                     Stroke="{DynamicResource TextPrimaryBrush}" Fill="{DynamicResource SurfaceBrush}" />
+                        </Canvas>
+                    </Grid>
+                    <TextBox x:Name="AccentHexBox" Grid.Column="1" Style="{StaticResource FieldBoxStyle}" Width="96" Height="30" Margin="14,0,0,0"
+                             MaxLength="7" VerticalContentAlignment="Center" AutomationProperties.Name="Colour code, like #3E74B8"
+                             ToolTip="A colour code, like #3E74B8" TextChanged="OnAccentHexChanged" />
+                </Grid>
+            </StackPanel>
+            <!-- A glow in the cover's main colour: a choice for each place it can be. -->
+            <StackPanel x:Name="CoverGlowOptions" Margin="2,16,0,0">
+                <TextBlock Text="Colour from the cover" FontWeight="SemiBold" />
+                <CheckBox x:Name="CoverColoursOption" Style="{StaticResource OptionCheckBoxStyle}" Margin="-2,10,0,0"
+                          AutomationProperties.Name="Use colour from the cover">
+                    <StackPanel>
+                        <TextBlock Text="Use colour from the cover" FontWeight="SemiBold" />
+                        <TextBlock Text="A glow in the main colour of the cover (an artist's picture on their page) behind it, where it's ticked."
+                                   Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                <!-- Sub settings, in the parent's body: each place, only while the parent is on. -->
+                <UniformGrid Columns="3" Margin="-2,10,0,-8" IsEnabled="{Binding IsChecked, ElementName=CoverColoursOption}">
+                    <CheckBox x:Name="CoverGlowOption" Style="{StaticResource OptionCheckBoxStyle}" Padding="12,9" Margin="0,0,5,8"
+                              Content="Player bar" AutomationProperties.Name="Colour from the cover: player bar" />
+                    <CheckBox x:Name="CoverGlowMiniOption" Style="{StaticResource OptionCheckBoxStyle}" Padding="12,9" Margin="5,0,5,8"
+                              Content="Mini player" AutomationProperties.Name="Colour from the cover: mini player" />
+                    <CheckBox x:Name="CoverGlowPlayingOption" Style="{StaticResource OptionCheckBoxStyle}" Padding="12,9" Margin="5,0,0,8"
+                              Content="Playing song" ToolTip="The row of the song playing now, in song lists, playlists and the queue"
+                              AutomationProperties.Name="Colour from the cover: playing song in lists" />
+                    <CheckBox x:Name="CoverGlowSongOption" Style="{StaticResource OptionCheckBoxStyle}" Padding="12,9" Margin="0,0,5,8"
+                              Content="Song pages" AutomationProperties.Name="Colour from the cover: song pages" />
+                    <CheckBox x:Name="CoverGlowAlbumOption" Style="{StaticResource OptionCheckBoxStyle}" Padding="12,9" Margin="5,0,5,8"
+                              Content="Albums" AutomationProperties.Name="Colour from the cover: album pages" />
+                    <CheckBox x:Name="CoverGlowPlaylistOption" Style="{StaticResource OptionCheckBoxStyle}" Padding="12,9" Margin="5,0,0,8"
+                              Content="Playlists" AutomationProperties.Name="Colour from the cover: playlist pages" />
+                    <CheckBox x:Name="CoverGlowArtistOption" Style="{StaticResource OptionCheckBoxStyle}" Padding="12,9" Margin="0,0,5,8"
+                              Content="Artists" AutomationProperties.Name="Colour from the cover: artist pages" />
+                    <CheckBox x:Name="CoverGlowBigCoverOption" Style="{StaticResource OptionCheckBoxStyle}" Padding="12,9" Margin="5,0,5,8"
+                              Content="Big cover" ToolTip="Behind the big cover of the song playing (Navigation, below)"
+                              AutomationProperties.Name="Colour from the cover: big cover" />
+                    <CheckBox x:Name="TintPlaylistIconsOption" Style="{StaticResource OptionCheckBoxStyle}" Padding="12,9" Margin="5,0,0,8"
+                              Content="Playlist icons" ToolTip="The playlists' icons in the top bar and the side panel take the colour of their cover"
+                              AutomationProperties.Name="Colour from the cover: playlist icons" />
+                </UniformGrid>
+                    </StackPanel>
+                </CheckBox>
+                <!-- Gold song titles: a tick for each place, inside the switch's body. -->
+                <CheckBox x:Name="AccentTitlesOption" Style="{StaticResource OptionCheckBoxStyle}" Margin="-2,10,0,0"
+                          AutomationProperties.Name="Song titles in the accent colour">
+                    <StackPanel>
+                        <TextBlock Text="Song titles in the accent colour" FontWeight="SemiBold" />
+                        <TextBlock Text="The playing song in lists, and the title on a song's page, where it's ticked."
+                                   Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                        <UniformGrid Columns="3" Margin="-2,10,0,-8" IsEnabled="{Binding IsChecked, ElementName=AccentTitlesOption}">
+                            <CheckBox x:Name="AccentTitlesListsOption" Style="{StaticResource OptionCheckBoxStyle}" Padding="12,9" Margin="0,0,5,8"
+                                      Content="Song lists" ToolTip="The row of the song playing now, in song lists, playlists and the queue"
+                                      AutomationProperties.Name="Song titles in the accent colour: song lists" />
+                            <CheckBox x:Name="AccentTitlesPageOption" Style="{StaticResource OptionCheckBoxStyle}" Padding="12,9" Margin="5,0,5,8"
+                                      Content="Song page" AutomationProperties.Name="Song titles in the accent colour: song page" />
+                        </UniformGrid>
+                    </StackPanel>
+                </CheckBox>
+            </StackPanel>
+            <!-- Navigation: the compact bar at the top (the default), or the side panel. -->
+            <StackPanel x:Name="NavigationOptions" Margin="2,16,0,0">
+                <TextBlock Text="Navigation" FontWeight="SemiBold" />
+                <UniformGrid Columns="2" Margin="-2,10,0,0">
+                    <RadioButton x:Name="NavigationTopOption" Style="{StaticResource OptionRadioButtonStyle}" GroupName="Navigation" Margin="0,0,5,0"
+                                 AutomationProperties.Name="Navigation: bar at the top">
+                        <StackPanel>
+                            <TextBlock Text="Bar at the top" FontWeight="SemiBold" />
+                            <TextBlock Text="Compact: tabs, playlists and tools in one row" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavigationSideOption" Style="{StaticResource OptionRadioButtonStyle}" GroupName="Navigation" Margin="5,0,0,0"
+                                 AutomationProperties.Name="Navigation: side panel">
+                        <StackPanel>
+                            <TextBlock Text="Side panel" FontWeight="SemiBold" />
+                            <TextBlock Text="On the left, with the playlists listed" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </RadioButton>
+                </UniformGrid>
+            </StackPanel>
+            <!-- The big cover of the song playing, in a column left of the page: on or off, and on which tabs. -->
+            <StackPanel x:Name="BigCoverOptions" Margin="2,16,0,0">
+                <TextBlock Text="Big cover" FontWeight="SemiBold" />
+                <TextBlock Text="The song playing's cover, big, in a column left of the page, with what plays next and more by the artist."
+                           Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                <CheckBox x:Name="BigCoverOption" Style="{StaticResource OptionCheckBoxStyle}" Padding="12,9" Margin="-2,10,0,0"
+                          AutomationProperties.Name="Big cover of the song playing">
+                    <StackPanel>
+                        <TextBlock Text="Show the big cover" ToolTip="In a column of its own left of the page (not while the song's page shows)" />
+                        <!-- A sub setting, in its parent's body: the tabs it shows on (filled from BigCoverTabs), only while it's on. -->
+                        <TextBlock Text="Show it on these tabs" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,10,0,0"
+                                   IsEnabled="{Binding IsChecked, ElementName=BigCoverOption}" />
+                        <!-- Four ticks a row (placed by AddBigCoverTabs); Song page takes two. -->
+                        <Grid x:Name="BigCoverTabsGrid" Margin="-2,6,0,0" IsEnabled="{Binding IsChecked, ElementName=BigCoverOption}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                        </Grid>
+                    </StackPanel>
+                </CheckBox>
+            </StackPanel>
+            <!-- Hearts: where the songs' hearts show (likes stay saved either way). -->
+            <StackPanel x:Name="LikeOptions" Margin="2,16,0,0">
+                <TextBlock Text="Hearts" FontWeight="SemiBold" />
+                <TextBlock Text="The heart to like songs with, where it's ticked. Liked songs stay liked when it's hidden."
+                           Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                <UniformGrid Columns="3" Margin="-2,10,0,0">
+                    <CheckBox x:Name="LikesInListsOption" Style="{StaticResource OptionCheckBoxStyle}" Padding="12,9" Margin="0,0,5,0"
+                              Content="Song lists" ToolTip="Each song's heart in song lists, playlists and the queue" AutomationProperties.Name="Hearts: song lists" />
+                    <CheckBox x:Name="LikesInPlayerBarOption" Style="{StaticResource OptionCheckBoxStyle}" Padding="12,9" Margin="5,0,5,0"
+                              Content="Player bar" ToolTip="The playing song's heart (also under the big cover)" AutomationProperties.Name="Hearts: player bar" />
+                </UniformGrid>
+            </StackPanel>
+            <!-- Star ratings: where they show (they're always saved in the songs' files). -->
+            <StackPanel x:Name="StarOptions" Margin="2,16,0,0">
+                <TextBlock Text="Star ratings" FontWeight="SemiBold" />
+                <TextBlock Text="Five stars to rate songs with (saved in the music files, so other players see them too), where it's ticked."
+                           Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                <UniformGrid Columns="3" Margin="-2,10,0,0">
+                    <CheckBox x:Name="StarsInListsOption" Style="{StaticResource OptionCheckBoxStyle}" Padding="12,9" Margin="0,0,5,0"
+                              Content="Song lists" ToolTip="Left of each song's heart" AutomationProperties.Name="Star ratings: song lists" />
+                    <CheckBox x:Name="StarsInPlayerBarOption" Style="{StaticResource OptionCheckBoxStyle}" Padding="12,9" Margin="5,0,5,0"
+                              Content="Player bar" ToolTip="Right of the playing song's heart" AutomationProperties.Name="Star ratings: player bar" />
+                </UniformGrid>
+            </StackPanel>
+            <!-- Puts this section's settings back to how they are at first (saved with Save, like any change). -->
+            <Button Content="Reset to defaults" Style="{StaticResource SecondaryButtonStyle}" Padding="14,6" FontSize="13" HorizontalAlignment="Right"
+                    Margin="0,16,0,0" Tag="Appearance" Click="OnResetSection" AutomationProperties.Name="Reset Appearance to defaults" />
+        </StackPanel>
+
+        <!-- A thin gray line between sections. -->
+        <Border Height="1" Background="{DynamicResource DividerBrush}" SnapsToDevicePixels="True" />
+        <ToggleButton x:Name="PlaybackSection" Style="{StaticResource SectionHeaderStyle}" Content="Playback"
+                      AutomationProperties.Name="Playback" />
+        <StackPanel x:Name="PlaybackSectionBody" Margin="0,0,0,20"
+                    Visibility="{Binding IsChecked, ElementName=PlaybackSection, Converter={StaticResource BoolToVisibility}}">
+            <!-- Volume: even out the songs' loudness, or each at its own level. -->
+            <StackPanel x:Name="VolumeOptions" Margin="2,8,0,0">
+            <TextBlock Text="Volume" FontWeight="SemiBold" />
+            <TextBlock Text="How loud each song plays, next to the others." Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+            <RadioButton x:Name="NormalizeOption" Style="{StaticResource OptionRadioButtonStyle}" GroupName="Loudness" Margin="-2,10,0,0"
+                         AutomationProperties.Name="Even out the volume between songs">
+                <StackPanel>
+                    <TextBlock Text="Even out the volume between songs" FontWeight="SemiBold" />
+                    <TextBlock x:Name="NormalizeHint" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0"
+                               Text="Quiet songs are played louder and loud ones quieter, so they all sound about as loud. Your files aren't changed." />
+                </StackPanel>
+            </RadioButton>
+            <RadioButton x:Name="AsRecordedOption" Style="{StaticResource OptionRadioButtonStyle}" GroupName="Loudness" Margin="-2,8,0,0"
+                         AutomationProperties.Name="Play songs as recorded">
+                <StackPanel>
+                    <TextBlock Text="Play songs as recorded" FontWeight="SemiBold" />
+                    <TextBlock Text="Each song at its own level." Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                </StackPanel>
+            </RadioButton>
+            </StackPanel>
+            <!-- When Ambertune starts. -->
+            <StackPanel x:Name="StartupOptions" Margin="2,16,0,0">
+            <TextBlock Text="Starting Ambertune" FontWeight="SemiBold" />
+            <TextBlock Text="What plays when you open Ambertune again." Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+            <CheckBox x:Name="ResumeOption" Style="{StaticResource OptionCheckBoxStyle}" Margin="-2,10,0,0"
+                      AutomationProperties.Name="Pick up where you left off">
+                <StackPanel>
+                    <TextBlock Text="Pick up where you left off" FontWeight="SemiBold" />
+                    <TextBlock Text="When Ambertune starts, the queue and the song you were listening to come back, paused at the same spot."
+                               Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                </StackPanel>
+            </CheckBox>
+            </StackPanel>
+            <!-- A song's start and end: silence and loud clicks left out. -->
+            <StackPanel x:Name="SongEndsOptions" Margin="2,16,0,0">
+            <TextBlock Text="Song starts and ends" FontWeight="SemiBold" />
+            <TextBlock Text="What's left out at the very start and end of songs, while they play." Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+            <!-- Each song's two ends are checked while it plays (a few seconds of each); the next song is opened ahead. -->
+            <CheckBox x:Name="SkipSilenceOption" Style="{StaticResource OptionCheckBoxStyle}" Margin="-2,10,0,0"
+                      AutomationProperties.Name="Skip silence between songs">
+                <StackPanel>
+                    <TextBlock Text="Skip silence between songs" FontWeight="SemiBold" />
+                    <TextBlock Text="A song ends where its sound ends and the next one starts where its sound starts, right away, with no gap. Your files aren't changed."
+                               Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                    <!-- How quiet counts as silence (dB below the loudest a file can be), and a tone to hear that level. -->
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <TextBlock Text="Silence is quieter than" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <!-- The minus is written before the box (levels are always negative): a "-" typed inside the option's
+                             check box would untick it (WPF check boxes take "-" as "off"). -->
+                        <TextBlock Text="&#x2212;" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,0,0" />
+                        <TextBox x:Name="SilenceLevelBox" Style="{StaticResource FieldBoxStyle}" Width="52" Height="30" Margin="3,0,8,0" MaxLength="2"
+                                 AutomationProperties.Name="Silence level in dB" />
+                        <TextBlock Text="dB" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Button Style="{StaticResource IconButtonStyle}" Content="&#xE767;" Margin="8,0,0,0" Click="OnPlaySilenceLevel"
+                                ToolTip="Preview: play a sound at this level" AutomationProperties.Name="Play a tone at the silence level" />
+                    </StackPanel>
+                    <!-- How loud the preview plays, and (counting the volume) what the level means at the volume right now. -->
+                    <TextBlock x:Name="SilenceNowText" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,6,0,0" />
+                    <TextBlock x:Name="SilenceLevelHint" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"
+                               Text="-60 at first; from -90 (only true silence) to -20 (quiet parts count too), measured in the file. The speaker button plays a sound at that level." />
+                    <!-- A sub setting, in its parent's body: the level counts the volume the music is played at. -->
+                    <CheckBox x:Name="SilenceFollowsVolumeOption" Style="{StaticResource OptionCheckBoxStyle}" Margin="-2,10,0,0"
+                              IsEnabled="{Binding IsChecked, ElementName=SkipSilenceOption}" Click="OnSilenceFollowsVolumeClicked"
+                              AutomationProperties.Name="Count Ambertune's and Windows' volume">
+                        <StackPanel>
+                            <TextBlock Text="Count Ambertune's and Windows' volume" FontWeight="SemiBold" />
+                            <TextBlock Text="What's too quiet to hear at your volume counts as silence too: with Ambertune or Windows turned down, more of a quiet fade-in or fade-out is skipped. The level is then how quiet a sound is at full volume, and never anything louder than -15 dB in the file is skipped. The speaker button plays the loudest sound that's skipped, as it will sound."
+                                       Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </CheckBox>
+                </StackPanel>
+            </CheckBox>
+            <!-- A split second of loud noise at a song's very start or end (a click left from a recording or a rip). -->
+            <CheckBox x:Name="SkipSpikesOption" Style="{StaticResource OptionCheckBoxStyle}" Margin="-2,8,0,0"
+                      AutomationProperties.Name="Skip loud clicks at the start and end of songs">
+                <StackPanel>
+                    <TextBlock Text="Skip loud clicks at the start and end of songs" FontWeight="SemiBold" />
+                    <TextBlock Text="A short, loud burst (a click, a pop, a split second of noise) right at a song's start or end, much louder than the music next to it, isn't played. Your files aren't changed."
+                               Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                </StackPanel>
+            </CheckBox>
+            </StackPanel>
+            <!-- Crossfade: the end of a song fades into the start of the next. -->
+            <StackPanel x:Name="CrossfadeOptions" Margin="2,16,0,0">
+                <TextBlock Text="Crossfade" FontWeight="SemiBold" />
+                <TextBlock Text="The end of each song fades out while the next one fades in. Only when a song ends by itself, not when you skip."
+                           Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Slider x:Name="CrossfadeSlider" Width="220" Minimum="0" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True"
+                            SmallChange="1" LargeChange="2" VerticalAlignment="Center" ValueChanged="OnCrossfadeChanged"
+                            AutomationProperties.Name="Crossfade length in seconds" IsMoveToPointEnabled="True" Cursor="Hand"
+                            FocusVisualStyle="{x:Null}" OverridesDefaultStyle="True" Height="24">
+                        <!-- As the equalizer's sliders: a thin track, filled in the accent up to a round knob. -->
+                        <Slider.Template>
+                            <ControlTemplate TargetType="Slider">
+                                <Grid Background="Transparent">
+                                    <Border Height="4" CornerRadius="2" Margin="7,0" VerticalAlignment="Center" Background="{DynamicResource SliderTrackBrush}" />
+                                    <Track x:Name="PART_Track">
+                                        <Track.DecreaseRepeatButton>
+                                            <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                                                <RepeatButton.Template>
+                                                    <ControlTemplate TargetType="RepeatButton">
+                                                        <Grid Background="Transparent">
+                                                            <Border Height="4" CornerRadius="2" Margin="7,0,0,0" VerticalAlignment="Center" Background="{DynamicResource AccentBrush}" />
+                                                        </Grid>
+                                                    </ControlTemplate>
+                                                </RepeatButton.Template>
+                                            </RepeatButton>
+                                        </Track.DecreaseRepeatButton>
+                                        <Track.IncreaseRepeatButton>
+                                            <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                                                <RepeatButton.Template>
+                                                    <ControlTemplate TargetType="RepeatButton">
+                                                        <Border Background="Transparent" />
+                                                    </ControlTemplate>
+                                                </RepeatButton.Template>
+                                            </RepeatButton>
+                                        </Track.IncreaseRepeatButton>
+                                        <Track.Thumb>
+                                            <Thumb x:Name="Thumb" Width="16" Height="16">
+                                                <Thumb.Template>
+                                                    <ControlTemplate TargetType="Thumb">
+                                                        <Ellipse x:Name="Knob" Fill="{DynamicResource TextPrimaryBrush}" />
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource AccentBrush}" />
+                                                            </Trigger>
+                                                            <Trigger Property="IsDragging" Value="True">
+                                                                <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource AccentBrush}" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Thumb.Template>
+                                            </Thumb>
+                                        </Track.Thumb>
+                                    </Track>
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsKeyboardFocused" Value="True">
+                                        <Setter TargetName="Thumb" Property="Width" Value="19" />
+                                        <Setter TargetName="Thumb" Property="Height" Value="19" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Slider.Template>
+                    </Slider>
+                    <TextBlock x:Name="CrossfadeText" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0" Text="Off" />
+                </StackPanel>
+                <CheckBox x:Name="CrossfadeKeepAlbumsOption" Style="{StaticResource OptionCheckBoxStyle}" Margin="-2,10,0,0"
+                          AutomationProperties.Name="Don't crossfade songs of the same album">
+                    <StackPanel>
+                        <TextBlock Text="Don't crossfade songs of the same album" FontWeight="SemiBold" />
+                        <TextBlock Text="Songs of one album, one after the other, play as they were made: live and continuous albums flow on without a fade."
+                                   Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                    </StackPanel>
+                </CheckBox>
+            </StackPanel>
+            <!-- The icon by the clock, and closing the window to it. -->
+            <StackPanel x:Name="TrayOptions" Margin="2,16,0,0">
+                <TextBlock Text="Notification area" FontWeight="SemiBold" />
+                <TextBlock Text="Ambertune's icon by the clock, at the right end of the taskbar." Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                <CheckBox x:Name="TrayIconOption" Style="{StaticResource OptionCheckBoxStyle}" Margin="-2,10,0,0" Click="OnTrayIconClicked"
+                          AutomationProperties.Name="Show Ambertune in the notification area">
+                    <StackPanel>
+                        <TextBlock Text="Show Ambertune in the notification area" FontWeight="SemiBold" />
+                        <TextBlock Text="Point at the icon to see the song playing; click it to open Ambertune; right-click it for play, pause, previous, next and quit."
+                                   Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                        <!-- A sub setting, in its parent's body: it needs the icon (to come back and to quit). -->
+                        <CheckBox x:Name="CloseToTrayOption" Style="{StaticResource OptionCheckBoxStyle}" Margin="-2,10,0,0"
+                                  AutomationProperties.Name="Keep playing in the notification area when closed">
+                            <StackPanel>
+                                <TextBlock Text="Keep playing in the notification area when closed" FontWeight="SemiBold" />
+                                <TextBlock Text="Closing the window (or the mini player) hides Ambertune by the clock and the music plays on. To quit, right-click the icon and choose Quit Ambertune."
+                                           Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </CheckBox>
+                    </StackPanel>
+                </CheckBox>
+            </StackPanel>
+            <!-- Discord's "Listening to": through the Discord app on this PC. -->
+            <StackPanel x:Name="DiscordOptions" Margin="2,16,0,0">
+                <TextBlock Text="Discord" FontWeight="SemiBold" />
+                <CheckBox x:Name="DiscordOption" Style="{StaticResource OptionCheckBoxStyle}" Margin="-2,10,0,0"
+                          AutomationProperties.Name="Show what you're listening to on Discord">
+                    <StackPanel>
+                        <TextBlock Text="Show what you're listening to on Discord" FontWeight="SemiBold" />
+                        <TextBlock x:Name="DiscordHint" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0"
+                                   Text="While a song plays, your Discord profile says Listening to Ambertune, with the song, its artist and a time bar. Nothing shows while paused. It goes through the Discord app on this PC, when it's running; Ambertune sends nothing over the internet itself. If nothing shows, turn on Share your detected activities with others in Discord's Settings › Activity Privacy." />
+                    </StackPanel>
+                </CheckBox>
+            </StackPanel>
+            <!-- Puts this section's settings back to how they are at first (saved with Save, like any change). -->
+            <Button Content="Reset to defaults" Style="{StaticResource SecondaryButtonStyle}" Padding="14,6" FontSize="13" HorizontalAlignment="Right"
+                    Margin="0,16,0,0" Tag="Playback" Click="OnResetSection" AutomationProperties.Name="Reset Playback to defaults" />
+        </StackPanel>
+
+        <!-- A thin gray line between sections. -->
+        <Border Height="1" Background="{DynamicResource DividerBrush}" SnapsToDevicePixels="True" />
+        <!-- Key combinations registered with Windows; filled in code (one row per action). -->
+        <ToggleButton x:Name="ShortcutsSection" Style="{StaticResource SectionHeaderStyle}" Content="Global shortcuts"
+                      AutomationProperties.Name="Global shortcuts" />
+        <StackPanel x:Name="ShortcutsSectionBody" Margin="0,0,0,20"
+                    Visibility="{Binding IsChecked, ElementName=ShortcutsSection, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
+                       Text="These work from any app, also while Ambertune is in the background, minimized or in the mini player. Click a box and press the keys you want (with Ctrl, Alt or Win); Delete turns one off." />
+            <Grid x:Name="GlobalShortcutRows" Margin="0,10,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="170" />
+                </Grid.ColumnDefinitions>
+            </Grid>
+            <Grid Margin="0,4,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="GlobalShortcutProblem" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" VerticalAlignment="Center"
+                           Margin="2,0,12,0" Visibility="Collapsed" />
+                <Button x:Name="DefaultShortcutsButton" Grid.Column="1" Content="Reset to defaults" Style="{StaticResource SecondaryButtonStyle}"
+                        Padding="14,6" FontSize="13" Click="OnDefaultShortcuts" AutomationProperties.Name="Reset the global shortcuts to their defaults" />
+            </Grid>
+        </StackPanel>
+
+        <!-- A thin gray line between sections. -->
+        <Border Height="1" Background="{DynamicResource DividerBrush}" SnapsToDevicePixels="True" />
+        <!-- How "Save and rename" (in Edit song info) names files. -->
+        <ToggleButton x:Name="RenamingSection" Style="{StaticResource SectionHeaderStyle}" Content="Renaming song files"
+                      AutomationProperties.Name="Renaming song files" />
+        <StackPanel x:Name="RenamingSectionBody" Margin="0,0,0,20"
+                    Visibility="{Binding IsChecked, ElementName=RenamingSection, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
+                       Text="“Save and rename” in Edit song info names files after their info, like this:" />
+            <Grid Margin="0,10,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="PatternBox" Style="{StaticResource FieldBoxStyle}" Height="32" AutomationProperties.Name="File name pattern"
+                         TextChanged="OnPatternChanged" />
+                <Button x:Name="DefaultPatternButton" Grid.Column="1" Content="Default" Style="{StaticResource SecondaryButtonStyle}" Padding="14,6"
+                        FontSize="13" Margin="8,0,0,0" Click="OnDefaultPattern" AutomationProperties.Name="Use the default file name pattern" />
+            </Grid>
+            <!-- Each button puts its field where the cursor is. -->
+            <ItemsControl x:Name="PatternFields" Margin="0,8,0,0" Focusable="False" AutomationProperties.Name="File name fields">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="{Binding Label}" Tag="{Binding Field}" Style="{StaticResource SecondaryButtonStyle}" Padding="10,3" FontSize="12"
+                                Margin="0,0,6,6" Click="OnInsertField" ToolTip="{Binding Token}" AutomationProperties.Name="{Binding Label}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <!-- What's wrong with the pattern, while it can't be used. -->
+            <TextBlock x:Name="PatternPreview" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" Margin="2,2,0,0" Visibility="Collapsed" />
+            <TextBlock Foreground="{DynamicResource TextMutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="2,4,0,0"
+                       Text="A field a song doesn't have is left out, with the separator before it and brackets around it. The name must have {title}." />
+            <!-- Puts this section's settings back to how they are at first (saved with Save, like any change). -->
+            <Button Content="Reset to defaults" Style="{StaticResource SecondaryButtonStyle}" Padding="14,6" FontSize="13" HorizontalAlignment="Right"
+                    Margin="0,16,0,0" Tag="Renaming" Click="OnResetSection" AutomationProperties.Name="Reset Renaming to defaults" />
+        </StackPanel>
+
+        <!-- A thin gray line between sections. -->
+        <Border Height="1" Background="{DynamicResource DividerBrush}" SnapsToDevicePixels="True" />
+        <ToggleButton x:Name="KeptSection" Style="{StaticResource SectionHeaderStyle}" Content="Kept by Ambertune"
+                      AutomationProperties.Name="Kept by Ambertune" />
+        <StackPanel x:Name="KeptSectionBody" Margin="0,0,0,20"
+                    Visibility="{Binding IsChecked, ElementName=KeptSection, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
+                       Text="Ambertune keeps some things itself, not in your song files: pictures you give an album, artist, genre or year; liked songs and albums; songs' own sound settings (equalizer and mono); play history; playlist entries. When a song, album or artist leaves your music folder:" />
+            <RadioButton x:Name="KeepOption" Style="{StaticResource OptionRadioButtonStyle}" GroupName="UnusedCovers" Margin="0,12,0,0"
+                         AutomationProperties.Name="Keep album and artist pictures for a while">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Keep them for" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBox x:Name="DaysBox" Style="{StaticResource FieldBoxStyle}" Width="64" Height="30" Margin="8,0" MaxLength="4"
+                                 AutomationProperties.Name="Days to keep album and artist pictures" GotKeyboardFocus="OnDaysFocused" />
+                        <TextBlock Text="days" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Text="If it comes back in that time, it gets all of it back."
+                               Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </RadioButton>
+            <RadioButton x:Name="DeleteRightAwayOption" Style="{StaticResource OptionRadioButtonStyle}" GroupName="UnusedCovers" Margin="0,8,0,0"
+                         AutomationProperties.Name="Delete album and artist pictures right away">
+                <StackPanel>
+                    <TextBlock Text="Delete them right away" FontWeight="SemiBold" />
+                    <TextBlock Text="Takes the least space."
+                               Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                </StackPanel>
+            </RadioButton>
+
+            <TextBlock Foreground="{DynamicResource TextMutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="2,10,0,0"
+                       Text="Song covers are saved in the song files themselves, so Ambertune's working copy of a song's cover is removed as soon as the song leaves your library (if it comes back, its cover is read from the file again). &quot;Delete unused now&quot; deletes unused pictures and forgets everything kept about songs and albums that left, without waiting." />
+
+            <Border Background="{DynamicResource SurfaceHoverBrush}" CornerRadius="8" Padding="14,12" Margin="0,10,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="StorageText" Text="Measuring the covers folder…" TextWrapping="Wrap" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,12,0" />
+                    <Button x:Name="ClearButton" Grid.Column="1" Content="Delete unused now" Style="{StaticResource SecondaryButtonStyle}"
+                            Background="{DynamicResource SurfaceBrush}" Padding="14,7" FontSize="13" VerticalAlignment="Center" IsEnabled="False"
+                            Click="OnDeleteUnused" />
+                </Grid>
+            </Border>
+            <!-- Puts this section's settings back to how they are at first (saved with Save, like any change). -->
+            <Button Content="Reset to defaults" Style="{StaticResource SecondaryButtonStyle}" Padding="14,6" FontSize="13" HorizontalAlignment="Right"
+                    Margin="0,16,0,0" Tag="Kept" Click="OnResetSection" AutomationProperties.Name="Reset Kept to defaults" />
+        </StackPanel>
+
+        <!-- A thin gray line between sections. -->
+        <Border Height="1" Background="{DynamicResource DividerBrush}" SnapsToDevicePixels="True" />
+        <ToggleButton x:Name="BackupSection" Style="{StaticResource SectionHeaderStyle}" Content="Backup and restore"
+                      AutomationProperties.Name="Backup and restore" />
+        <StackPanel x:Name="BackupSectionBody" Margin="0,0,0,20"
+                    Visibility="{Binding IsChecked, ElementName=BackupSection, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
+                       Text="Save your playlists, likes, play history, pictures and settings into one file, with the songs if you like, and bring them back on this PC or another one." />
+            <Border Background="{DynamicResource SurfaceHoverBrush}" CornerRadius="8" Padding="14,12" Margin="0,10,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="LastBackupText" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="0,0,12,0" />
+                    <Button Grid.Column="1" Content="Back up…" Style="{StaticResource SecondaryButtonStyle}" Background="{DynamicResource SurfaceBrush}"
+                            Padding="14,7" FontSize="13" VerticalAlignment="Center" Click="OnBackup" AutomationProperties.Name="Back up" />
+                    <Button Grid.Column="2" Content="Restore…" Style="{StaticResource SecondaryButtonStyle}" Background="{DynamicResource SurfaceBrush}"
+                            Padding="14,7" FontSize="13" VerticalAlignment="Center" Margin="8,0,0,0" Click="OnRestore" AutomationProperties.Name="Restore" />
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <!-- A thin gray line between sections. -->
+        <Border Height="1" Background="{DynamicResource DividerBrush}" SnapsToDevicePixels="True" />
+        <ToggleButton x:Name="PhoneSection" Style="{StaticResource SectionHeaderStyle}" Content="Your phone"
+                      AutomationProperties.Name="Your phone" />
+        <StackPanel x:Name="PhoneSectionBody" Margin="0,0,0,20"
+                    Visibility="{Binding IsChecked, ElementName=PhoneSection, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
+                       Text="Pair Ambertune on your Android phone with this PC, over your home Wi-Fi. Paired phones are the only ones that can connect to Ambertune here." />
+            <!-- Shown when Windows' firewall keeps phones from reaching Ambertune. -->
+            <Border x:Name="FirewallNote" Visibility="Collapsed" BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="1"
+                    CornerRadius="8" Padding="14,12" Margin="0,10,0,0">
+                <StackPanel>
+                    <TextBlock x:Name="FirewallNoteText" TextWrapping="Wrap" />
+                    <Button x:Name="FirewallNoteButton" Style="{StaticResource SecondaryButtonStyle}" Background="{DynamicResource SurfaceBrush}"
+                            Padding="14,7" FontSize="13" HorizontalAlignment="Left" Margin="0,8,0,0" Click="OnFirewallNoteButton" />
+                </StackPanel>
+            </Border>
+            <Border Background="{DynamicResource SurfaceHoverBrush}" CornerRadius="8" Padding="14,12" Margin="0,10,0,0">
+                <StackPanel>
+                    <TextBlock x:Name="NoPhonesText" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
+                               Text="No phones paired yet." />
+                    <ItemsControl x:Name="PhonesList" AutomationProperties.Name="Paired phones">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Line}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="Remove" Style="{StaticResource SecondaryButtonStyle}" Background="{DynamicResource SurfaceBrush}"
+                                            Padding="12,5" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0" Tag="{Binding Phone}" Click="OnRemovePhone"
+                                            ToolTip="It can't connect any more; pair it again to bring it back"
+                                            AutomationProperties.Name="{Binding Name, StringFormat=Remove {0}}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="Pair a phone…" Style="{StaticResource SecondaryButtonStyle}" Background="{DynamicResource SurfaceBrush}"
+                            Padding="14,7" FontSize="13" HorizontalAlignment="Left" Margin="0,6,0,0" Click="OnPairPhone"
+                            AutomationProperties.Name="Pair a phone" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- A thin gray line between sections. -->
+        <Border Height="1" Background="{DynamicResource DividerBrush}" SnapsToDevicePixels="True" />
+        <ToggleButton x:Name="UpdatesSection" Style="{StaticResource SectionHeaderStyle}" Content="Updates"
+                      AutomationProperties.Name="Updates" />
+        <StackPanel x:Name="UpdatesSectionBody" Margin="0,0,0,20"
+                    Visibility="{Binding IsChecked, ElementName=UpdatesSection, Converter={StaticResource BoolToVisibility}}">
+            <CheckBox x:Name="UpdatesOption" Style="{StaticResource OptionCheckBoxStyle}" Margin="-2,0,0,0"
+                      AutomationProperties.Name="Check for updates">
+                <StackPanel>
+                    <TextBlock Text="Check for updates" FontWeight="SemiBold" />
+                    <TextBlock Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0"
+                               Text="Once a day, a little after Ambertune starts, it asks GitHub whether there's a newer version. When there is, a note offers to update: Ambertune closes for a moment, installs it and opens again. Nothing about you or your music is sent." />
+                </StackPanel>
+            </CheckBox>
+            <Border Background="{DynamicResource SurfaceHoverBrush}" CornerRadius="8" Padding="14,12" Margin="0,10,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="UpdateStatusText" TextWrapping="Wrap" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,12,0" />
+                    <Button x:Name="CheckUpdatesButton" Grid.Column="1" Content="Check now" Style="{StaticResource SecondaryButtonStyle}"
+                            Background="{DynamicResource SurfaceBrush}" Padding="14,7" FontSize="13" VerticalAlignment="Center"
+                            Click="OnCheckUpdates" AutomationProperties.Name="Check for updates now" />
+                </Grid>
+            </Border>
+            <!-- Puts this section's settings back to how they are at first (saved with Save, like any change). -->
+            <Button Content="Reset to defaults" Style="{StaticResource SecondaryButtonStyle}" Padding="14,6" FontSize="13" HorizontalAlignment="Right"
+                    Margin="0,16,0,0" Tag="Updates" Click="OnResetSection" AutomationProperties.Name="Reset Updates to defaults" />
+        </StackPanel>
+
+        <!-- A thin gray line between sections. -->
+        <Border Height="1" Background="{DynamicResource DividerBrush}" SnapsToDevicePixels="True" />
+        <ToggleButton x:Name="HelpSection" Style="{StaticResource SectionHeaderStyle}" Content="Report a problem"
+                      AutomationProperties.Name="Report a problem" />
+        <StackPanel x:Name="HelpSectionBody" Margin="0,0,0,20"
+                    Visibility="{Binding IsChecked, ElementName=HelpSection, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
+                       Text="Something went wrong, or have an idea? Report a problem opens a new report on GitHub with the details already filled in, for you to look over and send. Send feedback opens the place for questions, ideas and comments. Both need a free GitHub account." />
+            <Border Background="{DynamicResource SurfaceHoverBrush}" CornerRadius="8" Padding="14,12" Margin="0,10,0,0">
+                <StackPanel>
+                    <WrapPanel HorizontalAlignment="Center" Margin="0,0,0,10">
+                        <Button Content="Report a problem" Style="{StaticResource PrimaryButtonStyle}"
+                                Padding="14,7" FontSize="13" Margin="0,0,8,0" Click="OnReportProblem"
+                                ToolTip="Opens a new problem report on GitHub, with the versions and the latest warnings and errors filled in" AutomationProperties.Name="Report a problem on GitHub" />
+                        <Button Content="Send feedback" Style="{StaticResource PrimaryButtonStyle}"
+                                Padding="14,7" FontSize="13" Click="OnSendFeedback"
+                                ToolTip="Opens Ambertune's Discussions on GitHub: questions, ideas and comments" AutomationProperties.Name="Send feedback" />
+                    </WrapPanel>
+                    <WrapPanel HorizontalAlignment="Center">
+                        <Button Content="Copy problem details" Style="{StaticResource SecondaryButtonStyle}" Background="{DynamicResource SurfaceBrush}"
+                                Padding="14,7" FontSize="13" Margin="0,0,8,0" Click="OnCopyProblemDetails"
+                                ToolTip="Versions and the latest warnings and errors, ready to paste" AutomationProperties.Name="Copy problem details" />
+                        <Button x:Name="OpenLogButton" Content="Open the log" Style="{StaticResource SecondaryButtonStyle}" Background="{DynamicResource SurfaceBrush}"
+                                Padding="14,7" FontSize="13" Margin="0,0,8,0" Click="OnOpenLog" AutomationProperties.Name="Open the log" />
+                        <Button Content="Show in File Explorer" Style="{StaticResource SecondaryButtonStyle}" Background="{DynamicResource SurfaceBrush}"
+                                Padding="14,7" FontSize="13" Click="OnShowLogFolder"
+                                ToolTip="Open the folder with the log selected, to attach the file" AutomationProperties.Name="Show the log in File Explorer" />
+                    </WrapPanel>
+                    <TextBlock x:Name="ProblemStatusText" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="Collapsed" />
+                    <TextBlock x:Name="VersionText" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,10,0,0" />
+                    <Button Content="Open-source licences" Style="{StaticResource LinkButtonStyle}" Foreground="{DynamicResource TextSecondaryBrush}"
+                            FontSize="12" Margin="0,6,0,0" Click="OnOpenSourceLicences"
+                            ToolTip="The open-source works Ambertune is built with, and their licences" AutomationProperties.Name="Open-source licences" />
+                </StackPanel>
+            </Border>
+            <TextBlock Foreground="{DynamicResource TextMutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"
+                       Text="The log has the names and folders of your songs in it. The copied details leave out your Windows user name; look them over before you send them." />
+        </StackPanel>
+
+        <TextBlock x:Name="ErrorText" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed" />
+    </StackPanel>
+    </ScrollViewer>
+    <!-- The open section you're scrolling through, its heading pinned at the top: click it to fold the section without
+         scrolling back up. The next section pushes it away. -->
+    <Border x:Name="PinnedSectionBar" VerticalAlignment="Top" Margin="24,0,24,0" Background="{DynamicResource SurfaceBrush}"
+            BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1" SnapsToDevicePixels="True" Visibility="Collapsed">
+        <Border.RenderTransform>
+            <TranslateTransform x:Name="PinnedSectionPush" />
+        </Border.RenderTransform>
+        <ToggleButton x:Name="PinnedSectionHeader" Style="{StaticResource SectionHeaderStyle}" IsChecked="True" Click="OnPinnedSectionClick" Focusable="False"
+                      AutomationProperties.AutomationId="PinnedSection" />
+    </Border>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="24,24,24,22">
+            <Button Content="Cancel" Style="{StaticResource SecondaryButtonStyle}" Padding="18,7" FontSize="13" IsCancel="True" Click="OnCancel" />
+            <Button Content="Save" Style="{StaticResource PrimaryButtonStyle}" Padding="18,7" FontSize="13" Margin="10,0,0,0"
+                    IsDefault="True" Click="OnSave" />
+        </StackPanel>
+    </Grid>
+</Window>

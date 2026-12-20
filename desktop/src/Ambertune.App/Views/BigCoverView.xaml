@@ -1,0 +1,149 @@
+<UserControl x:Class="Ambertune.App.Views.BigCoverView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Ambertune.App.Controls"
+             xmlns:models="clr-namespace:Ambertune.Core.Models;assembly=Ambertune.Core"
+             x:Name="Root"
+             Visibility="{Binding NowPlaying.Player.CurrentTrack, Converter={StaticResource NotNullToVisibility}}">
+    <!-- The song playing's cover, big (Settings › Appearance › Navigation), a "Now playing" view: the cover (a
+         click opens the song page), the name and artist (links), its stars and heart; "About this song" (album, track,
+         year, genre, length, plays, last played, added, file); the next songs in the queue (a click plays one); and more
+         songs by the artist (a click opens its page). DataContext: the main view model. -->
+    <UserControl.Resources>
+        <!-- A section's card. -->
+        <Style x:Key="BigCoverCardStyle" TargetType="Border">
+            <Setter Property="Margin" Value="0,16,0,0" />
+            <Setter Property="Padding" Value="14,12" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        </Style>
+        <!-- A song row in a card: small cover, title, artist. -->
+        <DataTemplate x:Key="BigCoverSongTemplate">
+            <DockPanel>
+                <controls:CoverArt DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="4" DecodeSize="40" CoverId="{Binding CoverId}" />
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Duration, Converter={StaticResource DurationConverter}}" Margin="8,0,2,0"
+                           Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Artist}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" FontSize="12"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </DockPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <Button x:Name="CoverButton" Style="{StaticResource TileButtonStyle}" Padding="0" Command="{Binding NowPlaying.GoToSongCommand}"
+                ToolTip="Open the song's page" AutomationProperties.Name="Big cover of the song playing">
+            <controls:CoverArt x:Name="Cover" CornerRadius="8" DecodeSize="420" CoverId="{Binding NowPlaying.Player.CurrentTrack.CoverId}"
+                               Height="{Binding ActualWidth, RelativeSource={RelativeSource Self}}" />
+        </Button>
+
+        <!-- The name (a link), then the artist (a link) with the stars and heart on its line, at the right. -->
+        <Button Style="{StaticResource LinkButtonStyle}" Content="{Binding NowPlaying.Player.CurrentTrack.Title}" FontSize="20" FontWeight="Bold"
+                Margin="0,14,0,0" HorizontalAlignment="Left" Command="{Binding NowPlaying.GoToSongCommand}"
+                ToolTip="{Binding NowPlaying.Player.CurrentTrack.Title}" AutomationProperties.Name="Big cover song" />
+        <DockPanel Margin="0,4,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                <controls:StarRating x:Name="BigCoverStars" Track="{Binding NowPlaying.Player.CurrentTrack}" Place="PlayerBar" Margin="0,0,2,0" />
+                <controls:LikeButton x:Name="BigCoverLike" Item="{Binding NowPlaying.Player.CurrentTrack}" Place="PlayerBar"
+                                     IsLiked="{Binding NowPlaying.Player.CurrentTrack.IsLiked}" />
+            </StackPanel>
+            <Button Style="{StaticResource LinkButtonStyle}" Content="{Binding NowPlaying.Player.CurrentTrack.Artist}" FontSize="14"
+                    HorizontalAlignment="Left" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}"
+                    Command="{Binding NowPlaying.GoToArtistCommand}" ToolTip="{Binding NowPlaying.Player.CurrentTrack.Artist}"
+                    AutomationProperties.Name="Big cover artist" />
+        </DockPanel>
+
+        <!-- About this song. -->
+        <Border Style="{StaticResource BigCoverCardStyle}" Margin="0,18,0,0">
+            <StackPanel>
+                <TextBlock Text="About" FontWeight="SemiBold" Margin="0,0,0,8" />
+                <ItemsControl x:Name="FactsList" ItemsSource="{Binding BigCover.Facts}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="96" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap"
+                                           Visibility="{Binding IsLink, Converter={StaticResource InverseBoolToVisibility}}" />
+                                <!-- The album: opens it on the Albums tab. -->
+                                <Button Grid.Column="1" Style="{StaticResource LinkButtonStyle}" Content="{Binding Value}" Command="{Binding Open}"
+                                        HorizontalAlignment="Left" ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Value, StringFormat=Open the album {0}}"
+                                        Visibility="{Binding IsLink, Converter={StaticResource BoolToVisibility}}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- The song that plays next: a click plays it now. -->
+        <Border x:Name="NextUpBox" Style="{StaticResource BigCoverCardStyle}"
+                Visibility="{Binding QueueList.NextUp, Converter={StaticResource NotNullToVisibility}}">
+            <StackPanel>
+                <TextBlock Text="Next in queue" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <Button x:Name="NextUpButton" Style="{StaticResource TileButtonStyle}" Padding="4" Margin="-4,2"
+                        Command="{Binding QueueList.PlayItemCommand}" CommandParameter="{Binding QueueList.NextUp}"
+                        ToolTip="Play it now" AutomationProperties.Name="{Binding QueueList.NextUp.Track.Title, StringFormat=Play {0}}">
+                    <ContentPresenter Content="{Binding QueueList.NextUp.Track}" ContentTemplate="{StaticResource BigCoverSongTemplate}" />
+                </Button>
+                <Button Style="{StaticResource LinkButtonStyle}" Content="{Binding QueueList.OpenQueueText}" HorizontalAlignment="Left" FontSize="12"
+                        Margin="0,8,0,0" Foreground="{DynamicResource TextSecondaryBrush}" Command="{Binding NowPlaying.ToggleQueueCommand}"
+                        AutomationProperties.Name="Big cover open queue" />
+            </StackPanel>
+        </Border>
+
+        <!-- More songs by the artist, the most played first: a song list like the Songs page's (double-click plays,
+             the title and artist are links, right-click for the song menu, drag onto a playlist). -->
+        <Border x:Name="MoreByBox" Style="{StaticResource BigCoverCardStyle}"
+                Visibility="{Binding BigCover.HasMoreBy, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+                <TextBlock Text="{Binding BigCover.MoreByTitle}" FontWeight="SemiBold" Margin="0,0,0,6" TextTrimming="CharacterEllipsis" />
+                <controls:TrackDataGrid x:Name="MoreByList" DataContext="{Binding BigCover}" ItemsSource="{Binding MoreBy}" ForwardMouseWheel="True"
+                                        CanUserSortColumns="False" HeadersVisibility="None" Margin="-10,0" Background="Transparent"
+                                        ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                        AutomationProperties.Name="More by the artist">
+                    <DataGrid.Columns>
+                        <!-- Widths include the cells' 10 px padding on each side. -->
+                        <DataGridTemplateColumn Width="62" CanUserResize="False" CanUserSort="False" CanUserReorder="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type models:Track}">
+                                    <controls:CoverArt Width="40" Height="40" CornerRadius="4" DecodeSize="40" CoverId="{Binding CoverId}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="*" CellTemplate="{StaticResource TitleArtistCellTemplate}" />
+                        <!-- Just the heart (no room for the stars here): shown on hover, when selected, and once liked. -->
+                        <DataGridTemplateColumn Width="58" CanUserResize="False" CanUserSort="False" CanUserReorder="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type models:Track}">
+                                    <controls:LikeButton x:Name="Heart" Item="{Binding}" IsLiked="{Binding IsLiked}" Opacity="0" Place="List" />
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                                            <Setter TargetName="Heart" Property="Opacity" Value="1" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                                            <Setter TargetName="Heart" Property="Opacity" Value="1" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsLiked}" Value="True">
+                                            <Setter TargetName="Heart" Property="Opacity" Value="1" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Binding="{Binding Duration, Converter={StaticResource DurationConverter}}" Width="60"
+                                            ElementStyle="{StaticResource CellSecondaryTextStyle}" />
+                    </DataGrid.Columns>
+                </controls:TrackDataGrid>
+                <Button Style="{StaticResource LinkButtonStyle}" Content="See all on the artist's page" HorizontalAlignment="Left" FontSize="12"
+                        Margin="0,8,0,0" Foreground="{DynamicResource TextSecondaryBrush}" Command="{Binding BigCover.OpenArtistCommand}"
+                        AutomationProperties.Name="Big cover see all by artist" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,480 @@
+[
+  {
+    "name": "albums, album artists and folders",
+    "songs": [
+      {
+        "path": "Queen/A Night at the Opera/01 Death on Two Legs.mp3",
+        "title": "Death on Two Legs",
+        "artist": "Queen",
+        "album": "A Night at the Opera",
+        "track": 1,
+        "year": 1975
+      },
+      {
+        "path": "Queen/A Night at the Opera/11 Bohemian Rhapsody.mp3",
+        "title": "Bohemian Rhapsody",
+        "artist": "queen ",
+        "album": "a night at the opera",
+        "track": 11,
+        "year": 1975
+      },
+      {
+        "path": "Queen/Greatest Hits/01 Bohemian Rhapsody.mp3",
+        "title": "Bohemian Rhapsody",
+        "artist": "Queen",
+        "album": "Greatest Hits",
+        "track": 1,
+        "year": 1981
+      },
+      {
+        "path": "ABBA/Greatest Hits/01 SOS.mp3",
+        "title": "SOS",
+        "artist": "ABBA",
+        "album": "Greatest Hits",
+        "track": 1,
+        "year": 1975
+      },
+      {
+        "path": "Mix/Now 1/01 One.mp3",
+        "title": "One",
+        "artist": "Artist One",
+        "album": "Now 1",
+        "track": 1
+      },
+      {
+        "path": "Mix/Now 1/02 Two.mp3",
+        "title": "Two",
+        "artist": "Artist Two",
+        "album": "Now 1",
+        "track": 2
+      },
+      {
+        "path": "Mix/Now 1/03 Three.mp3",
+        "title": "Three",
+        "artist": "Artist One feat. Artist Three",
+        "album": "Now 1",
+        "track": 3
+      },
+      {
+        "path": "Split/Same Name/01 A.mp3",
+        "title": "A",
+        "artist": "First Band",
+        "album": "Same Name",
+        "track": 1
+      },
+      {
+        "path": "Split/Same Name/01 B.mp3",
+        "title": "B",
+        "artist": "Second Band",
+        "album": "Same Name",
+        "track": 1
+      },
+      {
+        "path": "Tagged/CD1/01 Start.mp3",
+        "title": "Start",
+        "artist": "Guest Singer",
+        "albumArtist": "The Orchestra",
+        "album": "Double",
+        "track": 1,
+        "disc": 1,
+        "year": 2001
+      },
+      {
+        "path": "Tagged/CD2/01 Again.mp3",
+        "title": "Again",
+        "artist": "The Orchestra",
+        "albumArtist": " the orchestra",
+        "album": "Double ",
+        "track": 1,
+        "disc": 2,
+        "year": 2001
+      },
+      {
+        "path": "Loose/song one.mp3",
+        "title": "song one",
+        "artist": "Queen",
+        "album": "Unknown Album"
+      },
+      {
+        "path": "Loose/song two.mp3",
+        "title": "song two",
+        "artist": "Nobody",
+        "album": ""
+      },
+      {
+        "path": "Loose/no artist.mp3",
+        "title": "no artist",
+        "artist": "Unknown Artist",
+        "album": "Unknown Album"
+      }
+    ]
+  },
+  {
+    "name": "featured artists",
+    "songs": [
+      {
+        "path": "A/Album/01 x.mp3",
+        "title": "Song One (feat. Guest B)",
+        "artist": "Main A",
+        "album": "Album",
+        "track": 1,
+        "year": 2010
+      },
+      {
+        "path": "A/Album/02 y.mp3",
+        "title": "Song Two",
+        "artist": "Main A ft. Guest B & Guest C",
+        "album": "Album",
+        "track": 2,
+        "year": 2010
+      },
+      {
+        "path": "A/Album/03 z.mp3",
+        "title": "Song Three [Featuring Guest D, Guest E and Guest F]",
+        "artist": "Main A",
+        "album": "Album",
+        "track": 3,
+        "year": 2010
+      },
+      {
+        "path": "A/Other/01 w.mp3",
+        "title": "Show Tune",
+        "artist": "Main A starring Guest B",
+        "album": "Other",
+        "track": 1,
+        "year": 2012
+      },
+      {
+        "path": "B/Own/01 v.mp3",
+        "title": "Own Song",
+        "artist": "Guest B",
+        "album": "Own",
+        "track": 1,
+        "year": 2015
+      },
+      {
+        "path": "B/loose.mp3",
+        "title": "Loose Guest (ft. Guest B)",
+        "artist": "Somebody",
+        "album": "Unknown Album"
+      },
+      {
+        "path": "C/feat only.mp3",
+        "title": "x",
+        "artist": "feat. Lonely",
+        "album": "Weird",
+        "track": 1
+      },
+      {
+        "path": "C/featured.mp3",
+        "title": "Song (FEATURED Guest G; Guest H)",
+        "artist": "Main C (Featuring Guest I)",
+        "album": "Weird",
+        "track": 2
+      }
+    ]
+  },
+  {
+    "name": "letters beyond English and odd spaces",
+    "songs": [
+      {
+        "path": "Björk/Homogenic/01 Hunter.mp3",
+        "title": "Hunter",
+        "artist": "Björk",
+        "album": "Homogenic",
+        "track": 1,
+        "year": 1997
+      },
+      {
+        "path": "Björk/Homogenic/02 Jóga.mp3",
+        "title": "Jóga",
+        "artist": "BJÖRK",
+        "album": "HOMOGENIC",
+        "track": 2,
+        "year": 1997
+      },
+      {
+        "path": "Greek/ΟΔΟΣ/01 ΣΟΦΟΣ.mp3",
+        "title": "ΣΟΦΟΣ",
+        "artist": "ΧΟΡΟΣ",
+        "album": "ΟΔΟΣ",
+        "track": 1
+      },
+      {
+        "path": "Greek/ΟΔΟΣ/02 Two.mp3",
+        "title": "Two",
+        "artist": "χορος",
+        "album": "οδος",
+        "track": 2
+      },
+      {
+        "path": "Turkish/İstanbul/01 Şarkı.mp3",
+        "title": "Şarkı",
+        "artist": "İLHAN",
+        "album": "İSTANBUL",
+        "track": 1
+      },
+      {
+        "path": "German/Straße/01 Fuß.mp3",
+        "title": "Fuß",
+        "artist": "STRASSE",
+        "album": "Straße",
+        "track": 1
+      },
+      {
+        "path": "German/Straße/02 Maß.mp3",
+        "title": "Maß",
+        "artist": "ẞAND",
+        "album": "STRAẞE",
+        "track": 2
+      },
+      {
+        "path": "Wide/Ａｌｂｕｍ/01 Ｓｏｎｇ.mp3",
+        "title": "Ｓｏｎｇ",
+        "artist": "ＡＲＴＩＳＴ",
+        "album": "Ａｌｂｕｍ",
+        "track": 1
+      },
+      {
+        "path": "Spaces/Album/01 a.mp3",
+        "title": "a",
+        "artist": " Spaced Out ",
+        "album": " Album ",
+        "track": 1
+      },
+      {
+        "path": "Spaces/Album/02 b.mp3",
+        "title": "b",
+        "artist": "Spaced Out",
+        "album": "Album ",
+        "track": 2
+      },
+      {
+        "path": "Spaces/Album/03 c.mp3",
+        "title": "c",
+        "artist": "Spaced Out​",
+        "album": "Album",
+        "track": 3
+      },
+      {
+        "path": "Spaces/Tabs/01 d.mp3",
+        "title": "d",
+        "artist": "Tab\tBand\t",
+        "album": "\tTabs",
+        "track": 1
+      },
+      {
+        "path": "Spaces/Feat/01 e.mp3",
+        "title": "e",
+        "artist": "Lead feat. Guest Nbsp",
+        "album": "Feat",
+        "track": 1
+      },
+      {
+        "path": "Spaces/Feat/02 f.mp3",
+        "title": "f (feat. Guest Two)",
+        "artist": "Lead",
+        "album": "Feat",
+        "track": 2
+      },
+      {
+        "path": "Marks/Café/01 g.mp3",
+        "title": "g",
+        "artist": "Café Tacvba",
+        "album": "Café",
+        "track": 1
+      },
+      {
+        "path": "Marks/Café/02 h.mp3",
+        "title": "h",
+        "artist": "Café Tacvba",
+        "album": "Café",
+        "track": 2
+      },
+      {
+        "path": "Ligature/Album/01 i.mp3",
+        "title": "i",
+        "artist": "ǅORĐE",
+        "album": "ǄAB",
+        "track": 1
+      },
+      {
+        "path": "Kelvin/Album/01 j.mp3",
+        "title": "j",
+        "artist": "K Band",
+        "album": "Ω Album",
+        "track": 1
+      },
+      {
+        "path": "Armenian/Album/01 k.mp3",
+        "title": "k",
+        "artist": "ԵՒ",
+        "album": "ﬁne ﬂow",
+        "track": 1
+      },
+      {
+        "path": "Emoji/Album/01 l.mp3",
+        "title": "l",
+        "artist": "😀 BAND",
+        "album": "𐐀lbum",
+        "track": 1
+      }
+    ]
+  },
+  {
+    "name": "various artists without album artist tags",
+    "songs": [
+      {
+        "path": "Comp/Hits/01.mp3",
+        "title": "One",
+        "artist": "Alpha",
+        "album": "Hits",
+        "track": 1
+      },
+      {
+        "path": "Comp/Hits/02.mp3",
+        "title": "Two",
+        "artist": "Beta",
+        "album": "Hits",
+        "track": 2
+      },
+      {
+        "path": "Comp/Hits/03.mp3",
+        "title": "Three",
+        "artist": "alpha",
+        "album": "hits",
+        "track": 3
+      },
+      {
+        "path": "Comp2/Hits/01.mp3",
+        "title": "Uno",
+        "artist": "Gamma",
+        "album": "Hits",
+        "track": 0
+      },
+      {
+        "path": "Comp2/Hits/02.mp3",
+        "title": "Dos",
+        "artist": "Delta",
+        "album": "Hits",
+        "track": 0
+      },
+      {
+        "path": "Tagged/Hits/01.mp3",
+        "title": "Ein",
+        "artist": "Epsilon",
+        "albumArtist": "Various Artists",
+        "album": "Hits",
+        "track": 1
+      },
+      {
+        "path": "Tagged/Hits/02.mp3",
+        "title": "Zwei",
+        "artist": "Zeta",
+        "albumArtist": "VARIOUS ARTISTS",
+        "album": "HITS",
+        "track": 2
+      }
+    ]
+  },
+  {
+    "name": "genres and years",
+    "songs": [
+      {
+        "path": "A/One/01.mp3",
+        "title": "a1",
+        "artist": "Alpha",
+        "album": "One",
+        "track": 1,
+        "year": 1994,
+        "genre": "Hip-Hop"
+      },
+      {
+        "path": "A/One/02.mp3",
+        "title": "a2",
+        "artist": "Alpha",
+        "album": "One",
+        "track": 2,
+        "year": 1994,
+        "genre": "hip hop; Jazz"
+      },
+      {
+        "path": "A/One/03.mp3",
+        "title": "a3",
+        "artist": "Alpha",
+        "album": "One",
+        "track": 3,
+        "year": 1995,
+        "genre": "Rock"
+      },
+      {
+        "path": "B/Two/01.mp3",
+        "title": "b1",
+        "artist": "Beta",
+        "album": "Two",
+        "track": 1,
+        "year": 2003,
+        "genre": "Rock; Pop; rock"
+      },
+      {
+        "path": "B/Two/02.mp3",
+        "title": "b2",
+        "artist": "Beta",
+        "album": "Two",
+        "track": 2,
+        "year": 2003,
+        "genre": "  "
+      },
+      {
+        "path": "B/Two/03.mp3",
+        "title": "b3",
+        "artist": "Beta",
+        "album": "Two",
+        "track": 3,
+        "year": 2003
+      },
+      {
+        "path": "C/loose.mp3",
+        "title": "c1",
+        "artist": "Gamma",
+        "album": "Unknown Album",
+        "year": 1999,
+        "genre": "R&B"
+      },
+      {
+        "path": "C/Three/01.mp3",
+        "title": "c2",
+        "artist": "Gamma",
+        "album": "Three",
+        "track": 1,
+        "genre": "RnB"
+      },
+      {
+        "path": "C/Three/02.mp3",
+        "title": "c3",
+        "artist": "Gamma",
+        "album": "Three",
+        "track": 2,
+        "genre": "Électro"
+      },
+      {
+        "path": "D/Four/01.mp3",
+        "title": "d1",
+        "artist": "Delta",
+        "album": "Four",
+        "track": 1,
+        "year": 1989,
+        "genre": "Pop"
+      },
+      {
+        "path": "D/Four/02.mp3",
+        "title": "d2",
+        "artist": "Delta",
+        "album": "Four",
+        "track": 2,
+        "year": 1980,
+        "genre": "pop"
+      }
+    ]
+  }
+]

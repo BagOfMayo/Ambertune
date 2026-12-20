@@ -1,0 +1,236 @@
+﻿<UserControl x:Class="Ambertune.App.Views.SongPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Ambertune.App.ViewModels"
+             xmlns:controls="clr-namespace:Ambertune.App.Controls"
+             xmlns:infra="clr-namespace:Ambertune.App.Infrastructure"
+             xmlns:models="clr-namespace:Ambertune.Core.Models;assembly=Ambertune.Core"
+             mc:Ignorable="d"
+             d:DesignWidth="900" d:DesignHeight="700"
+             d:DataContext="{d:DesignInstance Type=vm:SongPageViewModel}">
+    <!-- A song's page: the song at the top, then its album, then more by its artist. One scroll for all of it. -->
+    <Grid>
+    <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel Margin="20,16,20,24">
+            <!-- Room for Back, which floats above the page (below) so it's at hand however far down it's scrolled. -->
+            <Border Height="36" />
+
+            <!-- The song: a big cover, its name and artist on the right, its buttons under them; behind them, in a rounded
+                 rectangle of their own, a glow in the cover's colour (Settings › Appearance). -->
+            <Grid Margin="0,8,0,0">
+            <controls:CoverGlow Place="SongPage" CornerRadius="14" CoverId="{Binding Song.CoverId}" Strength="0.75" EndStrength="0.1" StartPoint="0,0" EndPoint="1,1"
+                                AutomationProperties.Name="Cover colour" />
+            <Grid Margin="22">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <!-- Drop a picture here to make it the song's cover. -->
+                <!-- The same size as an album page's cover, so the two headers match. -->
+                <controls:CoverArt Width="200" Height="200" CornerRadius="8" DecodeSize="200" CoverId="{Binding Song.CoverId}"
+                                   Hint="Drop a picture here" infra:CoverDrop.Target="{Binding Song}" AutomationProperties.Name="Song cover" />
+                <StackPanel Grid.Column="1" Margin="28,0,0,0" VerticalAlignment="Bottom">
+                    <TextBlock Text="SONG" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <!-- In the accent colour unless Settings › Appearance › "Song titles in the accent colour" says not here. -->
+                    <TextBox Text="{Binding Song.Title, Mode=OneWay}" FontSize="36" FontWeight="Bold"
+                             Margin="0,6,0,0" TextWrapping="Wrap" MaxHeight="100" AutomationProperties.Name="Song title">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox" BasedOn="{StaticResource SelectableTextStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Path=(infra:AccentTitles.SongPage)}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+                    <WrapPanel Margin="0,10,0,0">
+                        <Button Style="{StaticResource LinkButtonStyle}" Content="{Binding ArtistName}" FontWeight="SemiBold"
+                                Command="{Binding OpenArtistCommand}" ToolTip="Go to artist" AutomationProperties.Name="Song artist" />
+                        <TextBlock Text=" · " Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Visibility="{Binding ShowAlbum, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Style="{StaticResource LinkButtonStyle}" Content="{Binding AlbumName}" Foreground="{DynamicResource TextSecondaryBrush}"
+                                Command="{Binding OpenAlbumCommand}" ToolTip="Go to album" AutomationProperties.Name="Song album"
+                                Visibility="{Binding ShowAlbum, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Text=" · " Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <!-- The year (the length is under the waveform). -->
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding Details, Converter={StaticResource NotNullToVisibility}}">
+                            <TextBlock Text="{Binding Details}" Foreground="{DynamicResource TextSecondaryBrush}" AutomationProperties.Name="Song details" />
+                            <TextBlock Text=" · " Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </StackPanel>
+                        <!-- The time played, then the plays (the time only once it has been listened to). -->
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding TimePlayedText, Converter={StaticResource NotNullToVisibility}}">
+                            <TextBlock Text="{Binding TimePlayedText}" Foreground="{DynamicResource TextSecondaryBrush}" AutomationProperties.Name="Song time played" />
+                            <TextBlock Text=" · " Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding PlaysText}" Foreground="{DynamicResource TextSecondaryBrush}" AutomationProperties.Name="Song plays" />
+                    </WrapPanel>
+                    <!-- The waveform, as a position bar: the played part turns gold; click (or drag) to jump there. With the
+                         plays on the line above, it all fits beside the cover. -->
+                    <controls:WaveformBar x:Name="Wave" Height="44" Margin="0,10,0,0" Levels="{Binding Waveform}" Song="{Binding Song}" Player="{Binding Player}"
+                                          SeekCommand="{Binding SeekCommand}" AutomationProperties.Name="Song waveform" />
+                    <!-- Where it is in the song (gold while it plays, or where a drag goes), and its length, as on the phone. -->
+                    <Grid Margin="0,4,0,0">
+                        <TextBlock Text="{Binding PositionText, ElementName=Wave}" FontSize="12" HorizontalAlignment="Left" AutomationProperties.Name="Song position">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsAtSong, ElementName=Wave}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="{Binding LengthText, ElementName=Wave}" FontSize="12" HorizontalAlignment="Right" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   AutomationProperties.Name="Song length" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Command="{Binding PlayCommand}" AutomationProperties.Name="Play song">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="&#xE768;" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsThisPlaying}" Value="True">
+                                                    <Setter Property="Text" Value="&#xE769;" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Text="{Binding PlayText}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <controls:LikeButton Width="36" Height="36" FontSize="17" Margin="14,0,0,0"
+                                             Item="{Binding Song}" IsLiked="{Binding Song.IsLiked}" />
+                        <Button Style="{StaticResource IconButtonStyle}" Content="&#xEB9F;" Margin="4,0,0,0" Click="OnCoverClick"
+                                ToolTip="Cover options" AutomationProperties.Name="Cover options" />
+                        <Button Style="{StaticResource IconButtonStyle}" Content="&#xE70F;" Margin="4,0,0,0" Click="OnEditInfoClick"
+                                ToolTip="Edit song info" AutomationProperties.Name="Edit song info" />
+                        <Button Style="{StaticResource IconButtonStyle}" Content="&#xE712;" Margin="4,0,0,0" Click="OnMoreClick"
+                                ToolTip="More (add to queue or a playlist, go to, show in File Explorer...)" AutomationProperties.Name="More song options" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+            </Grid>
+
+            <!-- The album it's on (a song without an album has none), and to its right the artist's other albums. -->
+            <Grid Margin="0,32,0,0" Visibility="{Binding ShowAlbumsRow, Converter={StaticResource BoolToVisibility}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,28,0" Visibility="{Binding ShowAlbum, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="From the album" FontSize="20" FontWeight="Bold" Margin="8,0,0,8" />
+                    <ItemsControl Margin="-4,0,0,0" Focusable="False" ItemsSource="{Binding AlbumTiles}" ItemTemplate="{StaticResource AlbumTileTemplate}"
+                                  infra:AutomationTree.RefreshOnItemsChanged="True" infra:AlbumTiles.IsHost="True" AutomationProperties.Name="Song's album">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Visibility="{Binding ShowOtherAlbums, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{Binding MoreByTitle}" FontSize="20" FontWeight="Bold" TextTrimming="CharacterEllipsis" Margin="8,0,0,8"
+                               AutomationProperties.Name="More albums heading" />
+                    <!-- Every other album in one row; a scroll bar under it when they don't fit (the mouse wheel still scrolls the page, Shift+wheel the row). -->
+                    <ScrollViewer x:Name="AlbumsScroller" Margin="-4,0,0,0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                                  Focusable="False" PreviewMouseWheel="OnAlbumsWheel">
+                        <ItemsControl Focusable="False" ItemsSource="{Binding OtherAlbums}" ItemTemplate="{StaticResource AlbumTileTemplate}" Margin="0,0,0,6"
+                                      infra:AutomationTree.RefreshOnItemsChanged="True" infra:AlbumTiles.IsHost="True" AutomationProperties.Name="More like it albums">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Grid>
+
+            <!-- More songs by the artist: their other songs, the most played first; all of them on the artist's page. -->
+            <Grid Margin="8,28,0,8" Visibility="{Binding ShowMoreBy, Converter={StaticResource BoolToVisibility}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding MoreSongsTitle}" FontSize="20" FontWeight="Bold" TextTrimming="CharacterEllipsis"
+                           AutomationProperties.Name="More by heading" />
+                <Button Grid.Column="1" Style="{StaticResource LinkButtonStyle}" Content="{Binding ShowAllText}" VerticalAlignment="Bottom"
+                        Foreground="{DynamicResource TextSecondaryBrush}" Command="{Binding OpenArtistCommand}" Margin="16,0,12,2"
+                        ToolTip="All of the artist's songs, on their page" AutomationProperties.Name="Show all of the artist's songs"
+                        Visibility="{Binding ShowAllByArtist, Converter={StaticResource BoolToVisibility}}" />
+            </Grid>
+            <controls:TrackDataGrid Margin="8,0,0,0" ItemsSource="{Binding MoreBy}" ForwardMouseWheel="True" CanUserSortColumns="False"
+                                    AutomationProperties.Name="More by the artist"
+                                    Visibility="{Binding ShowMoreBy, Converter={StaticResource BoolToVisibility}}">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Width="64" CanUserResize="False" CanUserSort="False" CanUserReorder="False"> <!-- 44 + 2 x 10 padding -->
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type models:Track}">
+                                <controls:CoverArt Width="44" Height="44" CornerRadius="4" DecodeSize="44" CoverId="{Binding CoverId}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="Title" SortMemberPath="Title" Width="2*" CellTemplate="{StaticResource TitleArtistCellTemplate}" />
+                    <DataGridTextColumn Header="Album" Binding="{Binding Album}" Width="1.5*" ElementStyle="{StaticResource CellAlbumLinkStyle}" />
+                    <DataGridTemplateColumn Width="76" controls:StarRating.HeartColumn="76" CanUserResize="False" CanUserSort="False" CanUserReorder="False"
+                                            CellTemplate="{StaticResource LikeCellTemplate}" />
+                    <DataGridTextColumn Header="Time" Binding="{Binding Duration, Converter={StaticResource DurationConverter}}"
+                                        Width="72" ElementStyle="{StaticResource CellSecondaryTextStyle}" />
+                </DataGrid.Columns>
+            </controls:TrackDataGrid>
+
+            <!-- Everything about the song and its file: two columns of label and value (the album is a link). -->
+            <TextBlock Text="Details" FontSize="20" FontWeight="Bold" Margin="8,28,0,10" AutomationProperties.Name="Details heading" />
+            <ItemsControl x:Name="FileDetailsList" ItemsSource="{Binding FileDetails}" Focusable="False" Margin="8,0,12,28" MaxWidth="900"
+                          HorizontalAlignment="Left" AutomationProperties.Name="Song details">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="2" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,4,24,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextMutedBrush}" />
+                                <!-- "?": what this line means (Plays, Time listened), on hover. -->
+                                <TextBlock Text="&#xE9CE;" FontFamily="{StaticResource IconFont}" FontSize="14" Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Help"
+                                           Foreground="{DynamicResource TextMutedBrush}" Background="Transparent" ToolTipService.InitialShowDelay="150" ToolTipService.ShowDuration="60000"
+                                           AutomationProperties.Name="{Binding Label, StringFormat=What {0} means}" AutomationProperties.HelpText="{Binding Help, TargetNullValue=''}"
+                                           Visibility="{Binding Help, Converter={StaticResource NotNullToVisibility}}">
+                                    <TextBlock.ToolTip>
+                                        <TextBlock Text="{Binding Help}" TextWrapping="Wrap" MaxWidth="320" />
+                                    </TextBlock.ToolTip>
+                                </TextBlock>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{Binding Value}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}"
+                                       Visibility="{Binding IsLink, Converter={StaticResource InverseBoolToVisibility}}" />
+                            <Button Grid.Column="1" Style="{StaticResource LinkButtonStyle}" Content="{Binding Value}" Command="{Binding Open}"
+                                    HorizontalAlignment="Left" ToolTip="{Binding Tip}"
+                                    Visibility="{Binding IsLink, Converter={StaticResource BoolToVisibility}}" />
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+    <!-- Back: stays at the top left while the page scrolls under it (a round backing keeps it readable over the page). -->
+    <Border x:Name="BackBacking" Margin="20,16,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" CornerRadius="18"
+            Background="{DynamicResource WindowBackgroundBrush}">
+        <Button x:Name="BackButton" Style="{StaticResource IconButtonStyle}" Content="&#xE72B;"
+                Command="{Binding BackCommand}" ToolTip="Back" AutomationProperties.Name="Back" />
+    </Border>
+    </Grid>
+</UserControl>

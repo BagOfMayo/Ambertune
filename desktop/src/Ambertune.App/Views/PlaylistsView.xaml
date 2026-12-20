@@ -1,0 +1,109 @@
+<UserControl x:Class="Ambertune.App.Views.PlaylistsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Ambertune.App.ViewModels"
+             xmlns:controls="clr-namespace:Ambertune.App.Controls"
+             xmlns:models="clr-namespace:Ambertune.Core.Models;assembly=Ambertune.Core"
+             xmlns:vwp="clr-namespace:WpfToolkit.Controls;assembly=VirtualizingWrapPanel"
+             xmlns:infra="clr-namespace:Ambertune.App.Infrastructure"
+             mc:Ignorable="d"
+             d:DesignWidth="900" d:DesignHeight="600"
+             d:DataContext="{d:DesignInstance Type=vm:PlaylistsViewModel}">
+    <UserControl.Resources>
+        <!-- A playlist: its cover (its own, or its first song's), name, heart when liked, and how many songs. A click opens it,
+             the round button (on hover) plays it, a dropped picture becomes its cover, dropped songs are added to it; the
+             code-behind handles clicks and menus. -->
+        <DataTemplate x:Key="PlaylistTileTemplate" DataType="{x:Type models:Playlist}">
+            <Button Style="{StaticResource TileButtonStyle}" Width="184" ClickMode="Press" AutomationProperties.Name="{Binding Name}"
+                    infra:CoverDrop.Target="{Binding}" infra:SongDrop.Playlist="{Binding}">
+                <StackPanel>
+                    <Grid>
+                        <controls:CoverArt Width="160" Height="160" CornerRadius="6" DecodeSize="160" CoverId="{Binding CoverId}" />
+                        <!-- A smart playlist: a cogwheel badge at the top left. -->
+                        <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8" Width="26" Height="26" CornerRadius="13"
+                                Background="#B3000000" ToolTip="Smart playlist" Visibility="{Binding IsSmart, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="&#xE713;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="White"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <Button Style="{StaticResource TilePlayButtonStyle}" Tag="play" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,8,8"
+                                AutomationProperties.Name="{Binding Name, StringFormat=Play {0}}" />
+                    </Grid>
+                    <DockPanel Margin="0,10,0,0">
+                        <TextBlock DockPanel.Dock="Right" Text="&#xEB52;" FontFamily="{StaticResource IconFont}" FontSize="11" Margin="6,0,0,0"
+                                   Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" ToolTip="Liked"
+                                   Visibility="{Binding IsLiked, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                    <TextBlock Text="{Binding SongCountText}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Margin="28,26,8,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,20,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Playlists" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="{Binding CountText}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" />
+                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                    <Button Style="{StaticResource PrimaryButtonStyle}" Command="{Binding NewPlaylistCommand}"
+                            AutomationProperties.Name="New playlist" ToolTip="Create a playlist">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="New playlist" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ImportPlaylistsCommand}" Margin="10,0,0,0"
+                            AutomationProperties.Name="Import playlists" ToolTip="Make playlists from .m3u files (from other players, or exported before)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8B5;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="Import .m3u" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+            <TextBox x:Name="SearchBox" Grid.Column="1" Width="300" VerticalAlignment="Top"
+                     Style="{StaticResource SearchBoxStyle}" Tag="Search playlists" AutomationProperties.Name="Search"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+        </Grid>
+
+        <!-- Virtualized: only tiles on screen are created. -->
+        <vwp:VirtualizingItemsControl x:Name="Tiles" Grid.Row="1" Margin="-12,0,0,0" Focusable="False" infra:AutomationTree.RefreshOnItemsChanged="True"
+                                      AutomationProperties.Name="Playlist tiles"
+                                      ItemsSource="{Binding PlaylistsView}" ItemTemplate="{StaticResource PlaylistTileTemplate}"
+                                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                                      VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.CacheLengthUnit="Page" VirtualizingPanel.CacheLength="1"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <vwp:VirtualizingWrapPanel Orientation="Horizontal" SpacingMode="Uniform" StretchItems="False" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+        </vwp:VirtualizingItemsControl>
+
+        <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,80" MaxWidth="420"
+                    Visibility="{Binding ShowEmpty, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="&#xE90B;" FontFamily="{StaticResource IconFont}" FontSize="40" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+            <TextBlock Text="No playlists yet" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,6" />
+            <TextBlock Text="Create one with New playlist, or add songs to a new playlist from any song's menu."
+                       Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" TextAlignment="Center" />
+        </StackPanel>
+        <TextBlock Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,80"
+                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="15"
+                   Visibility="{Binding ShowNoMatches, Converter={StaticResource BoolToVisibility}}">
+            <Run Text="No playlists match" /> <Run Text="{Binding SearchText, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+        </TextBlock>
+    </Grid>
+</UserControl>

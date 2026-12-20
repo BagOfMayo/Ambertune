@@ -1,0 +1,16 @@
+<Project>
+  <!-- Settings shared by every project in the solution. -->
+  <PropertyGroup>
+    <!-- .NET 10 is the current LTS release. NAudio 3 requires net9.0 or later. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Product>Ambertune</Product>
+    <Company>Ambertune</Company>
+    <Authors>BagOfMayo</Authors>
+    <Copyright>Copyright 2026 BagOfMayo. Apache License 2.0.</Copyright>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+</Project>

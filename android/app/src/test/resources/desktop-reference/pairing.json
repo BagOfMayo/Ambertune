@@ -1,0 +1,24 @@
+[
+  {
+    "code": "ABCDEFGHJKLMNPQR",
+    "typed": "abcd efgh-jklm npqr",
+    "fingerprint": "fp-1",
+    "phoneId": "phone-1",
+    "token": "token-1",
+    "phoneProof": "s4OcHkXk5a3u39ERg3ZW4JqWDUaEE1AMV5OSksGPJlM",
+    "pcProof": "Y59CLTGWwlq4W6kXPl33RuMMCHfyfi1TsEciDUf5qy8",
+    "tokenHash": "PwiqzhIu4jaEMsHKI6BJvGQLr78A_fM6UkKfOLoS2_k",
+    "qr": "ambertune:pair?v=1&a=192.168.1.20%2C10.0.0.5&p=47321&c=ABCDEFGHJKLMNPQR&f=fp-1&n=Living%20room%20PC"
+  },
+  {
+    "code": "ABCDEFGHJKLMNPQR",
+    "typed": "abcd efgh-jklm npqr",
+    "fingerprint": "Zx_9-AbC",
+    "phoneId": "6f1c2d3e-0000-4000-8000-123456789abc",
+    "token": "t0k3n",
+    "phoneProof": "k45sUcvGHG9eQLpGxuyW8ruH098fdZd4ZWVbABD4Krw",
+    "pcProof": "irZfJehSmG172v3HXBFPePPtyiYt_Hy6RlwstcutstY",
+    "tokenHash": "uByCmsVehY6ifCpAFNKgc6GJ7zkfHIXUIU-FfU1cA5o",
+    "qr": "ambertune:pair?v=1&a=192.168.1.20%2C10.0.0.5&p=47321&c=ABCDEFGHJKLMNPQR&f=Zx_9-AbC&n=Living%20room%20PC"
+  }
+]

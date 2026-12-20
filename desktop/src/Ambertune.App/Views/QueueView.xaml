@@ -1,0 +1,182 @@
+﻿<UserControl x:Class="Ambertune.App.Views.QueueView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Ambertune.App.ViewModels"
+             xmlns:controls="clr-namespace:Ambertune.App.Controls"
+             xmlns:playback="clr-namespace:Ambertune.Core.Playback;assembly=Ambertune.Core"
+             xmlns:infra="clr-namespace:Ambertune.App.Infrastructure"
+             mc:Ignorable="d"
+             d:DesignWidth="900" d:DesignHeight="600"
+             d:DataContext="{d:DesignInstance Type=vm:QueueViewModel}">
+    <UserControl.Resources>
+        <!-- One upcoming song: drag handle, cover, title/artist, album, length, remove button. -->
+        <DataTemplate x:Key="QueueRowTemplate" DataType="{x:Type playback:QueueItem}">
+            <Grid Height="56" Background="Transparent" infra:CoverDrop.Target="{Binding Track}"> <!-- 62 px a row, as every song list -->
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="52" /> <!-- covers and titles where an album or playlist page has them -->
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="1.4*" />
+                    <ColumnDefinition Width="62" controls:StarRating.HeartColumn="62" />
+                    <ColumnDefinition Width="64" />
+                    <ColumnDefinition Width="44" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="Handle" Text="&#xE700;" FontFamily="{StaticResource IconFont}" FontSize="13" Opacity="0.4"
+                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Cursor="SizeAll" />
+                <controls:CoverArt Grid.Column="1" Width="44" Height="44" CornerRadius="4" DecodeSize="44" CoverId="{Binding Track.CoverId}" />
+                <StackPanel Grid.Column="2" Margin="20,0,10,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Track.Title}" FontSize="14" FontWeight="Medium" TextTrimming="CharacterEllipsis"
+                               HorizontalAlignment="Left" infra:SongLink.Kind="Song" />
+                    <TextBlock Text="{Binding Track.Artist}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"
+                               TextTrimming="CharacterEllipsis" HorizontalAlignment="Left" infra:SongLink.Kind="Artist" />
+                </StackPanel>
+                <TextBlock Grid.Column="3" Text="{Binding Track.Album}" infra:SongLink.Kind="Album" HorizontalAlignment="Left" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,0"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <StackPanel Grid.Column="4" Orientation="Horizontal">
+                    <controls:StarRating x:Name="Stars" Track="{Binding Track}" Place="List" Margin="0,0,2,0" />
+                    <controls:LikeButton x:Name="Heart" Item="{Binding}" IsLiked="{Binding Track.IsLiked}" Opacity="0" Place="List" />
+                    <controls:SoundMark Track="{Binding Track}" />
+                </StackPanel>
+                <TextBlock Grid.Column="5" Text="{Binding Track.Duration, Converter={StaticResource DurationConverter}}"
+                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                <Button x:Name="RemoveButton" Grid.Column="6" Tag="remove" Style="{StaticResource RemoveButtonStyle}" Opacity="0"
+                        ToolTip="Remove from queue" AutomationProperties.Name="{Binding Track.Title, StringFormat=Remove {0} from the queue}" />
+            </Grid>
+            <DataTemplate.Triggers>
+                <!-- First, so the hover/selected triggers below win over it: an unrated song's stars show only then. -->
+                <DataTrigger Binding="{Binding Track.Rating}" Value="0">
+                    <Setter TargetName="Stars" Property="Opacity" Value="0" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter TargetName="RemoveButton" Property="Opacity" Value="1" />
+                    <Setter TargetName="Handle" Property="Opacity" Value="1" />
+                    <Setter TargetName="Heart" Property="Opacity" Value="1" />
+                    <Setter TargetName="Stars" Property="Opacity" Value="1" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter TargetName="RemoveButton" Property="Opacity" Value="1" />
+                    <Setter TargetName="Heart" Property="Opacity" Value="1" />
+                    <Setter TargetName="Stars" Property="Opacity" Value="1" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Track.IsLiked}" Value="True">
+                    <Setter TargetName="Heart" Property="Opacity" Value="1" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <Style x:Key="QueueItemStyle" TargetType="ListBoxItem" BasedOn="{StaticResource ListItemStyle}">
+            <Setter Property="AutomationProperties.Name" Value="{Binding Track.Title}" />
+            <Setter Property="Padding" Value="6,2" />
+            <Setter Property="Margin" Value="0,1,8,1" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="28,26,16,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,12,6">
+            <TextBlock Text="Queue" Style="{StaticResource PageTitleStyle}" />
+            <Button HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SecondaryButtonStyle}" Padding="16,7"
+                    Command="{Binding ClearQueueCommand}" AutomationProperties.Name="Clear queue"
+                    ToolTip="Remove every song except the one playing now (also the songs played before it)"
+                    Visibility="{Binding CanClear, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Text="Clear queue" VerticalAlignment="Center" FontSize="13" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- Now playing -->
+        <StackPanel Grid.Row="1" Margin="0,14,12,0" Visibility="{Binding HasCurrent, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="Now playing" Style="{StaticResource SectionHeaderStyle}" Margin="0,0,0,8" />
+            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="6" Padding="6,4" DataContext="{Binding Current}"
+                    infra:CoverDrop.Target="{Binding Track}">
+                <Grid Height="62">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="52" /> <!-- covers and titles where an album or playlist page has them -->
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="1.4*" />
+                        <ColumnDefinition Width="62" controls:StarRating.HeartColumn="62" />
+                        <ColumnDefinition Width="64" />
+                        <ColumnDefinition Width="44" />
+                    </Grid.ColumnDefinitions>
+                    <!-- A glow in the song's cover colour (Settings › Appearance), out to the box's rounded edge. -->
+                    <controls:CoverGlow Grid.ColumnSpan="7" Margin="-6,-4" Place="PlayingSong" CornerRadius="6" CoverId="{Binding Track.CoverId}"
+                                        Strength="0.38" Fade="0.75" AutomationProperties.Name="Now playing cover colour" />
+                    <TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                    <controls:CoverArt Grid.Column="1" Width="50" Height="50" CornerRadius="4" DecodeSize="50" CoverId="{Binding Track.CoverId}" />
+                    <StackPanel Grid.Column="2" Margin="20,0,10,0" VerticalAlignment="Center">
+                        <TextBox Text="{Binding Track.Title, Mode=OneWay}" Style="{StaticResource SelectableTextStyle}" FontSize="14" FontWeight="SemiBold"
+                                 Foreground="{DynamicResource AccentBrush}" />
+                        <TextBlock Text="{Binding Track.Artist}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"
+                                   TextTrimming="CharacterEllipsis" HorizontalAlignment="Left" infra:SongLink.Kind="Artist" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="3" Text="{Binding Track.Album}" infra:SongLink.Kind="Album" HorizontalAlignment="Left" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,0"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <StackPanel Grid.Column="4" Orientation="Horizontal">
+                        <controls:StarRating x:Name="QueueCurrentStars" Track="{Binding Track}" Place="List" Margin="0,0,2,0" />
+                        <controls:LikeButton x:Name="CurrentHeart" Item="{Binding}" IsLiked="{Binding Track.IsLiked}" Place="List" />
+                        <controls:SoundMark Track="{Binding Track}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="5" Text="{Binding Track.Duration, Converter={StaticResource DurationConverter}}"
+                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <!-- Next up -->
+        <!-- "Next up", with a search box at the right that narrows it down (no reordering while it does). -->
+        <DockPanel Grid.Row="2" Margin="0,18,12,8" Visibility="{Binding HasCurrent, Converter={StaticResource BoolToVisibility}}">
+            <TextBox x:Name="QueueSearchBox" DockPanel.Dock="Right" Width="280" Style="{StaticResource SearchBoxStyle}"
+                     Tag="Search the queue" AutomationProperties.Name="Search the queue"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     Visibility="{Binding HasQueuedSongs, Converter={StaticResource BoolToVisibility}}" />
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,2">
+                <TextBlock Text="{Binding UpNextTitle}" Style="{StaticResource SectionHeaderStyle}" />
+                <TextBlock Text="{Binding UpNextSummary}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="12,0,0,3" VerticalAlignment="Bottom"
+                           Visibility="{Binding HasQueuedSongs, Converter={StaticResource BoolToVisibility}}" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Drag the handle (or anywhere on a row) to reorder; double-click plays now; Delete removes; Alt+Up/Down moves. -->
+        <ListBox x:Name="UpNextList" Grid.Row="3" Margin="0,1,0,0" Style="{StaticResource PlainListBoxStyle}" ItemContainerStyle="{StaticResource QueueItemStyle}"
+                 AutomationProperties.Name="Next up" infra:EditableList.IsEnabled="True"
+                 ItemsSource="{Binding UpNext}" ItemTemplate="{StaticResource QueueRowTemplate}" SelectionMode="Extended" />
+
+        <!-- Lies over the (empty) list: drags go through it to the list. -->
+        <TextBlock Grid.Row="3" Margin="2,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" IsHitTestVisible="False">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Setter Property="Text" Value="{Binding UpNextEmptyText}" />
+                    <Style.Triggers>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding HasCurrent}" Value="True" />
+                                <Condition Binding="{Binding HasUpNext}" Value="False" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible" />
+                        </MultiDataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <StackPanel Grid.Row="1" Grid.RowSpan="3" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,80"
+                    IsHitTestVisible="False" Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="&#xE8FD;" FontFamily="{StaticResource IconFont}" FontSize="40" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+            <TextBlock Text="Your queue is empty" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,6" />
+            <TextBlock Text="Play a song or album, or right-click one and choose Add to queue." Foreground="{DynamicResource TextSecondaryBrush}"
+                       HorizontalAlignment="Center" />
+        </StackPanel>
+    </Grid>
+</UserControl>

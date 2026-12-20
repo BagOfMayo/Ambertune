@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Domain + services: library scanning, metadata, SQLite cache, playback. No UI code. -->
+  <PropertyGroup>
+    <RootNamespace>Ambertune.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+    <PackageReference Include="NAudio" Version="3.3.0" />
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ambertune.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The open-source works Ambertune uses and their licences, shared with the phone app (Settings > Open-source licences). -->
+    <EmbeddedResource Include="..\..\..\notices\THIRD-PARTY-NOTICES.txt" LogicalName="THIRD-PARTY-NOTICES.txt" />
+  </ItemGroup>
+
+</Project>

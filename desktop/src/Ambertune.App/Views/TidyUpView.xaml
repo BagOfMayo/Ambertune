@@ -1,0 +1,228 @@
+﻿<UserControl x:Class="Ambertune.App.Views.TidyUpView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Ambertune.App.ViewModels"
+             xmlns:controls="clr-namespace:Ambertune.App.Controls"
+             xmlns:infra="clr-namespace:Ambertune.App.Infrastructure"
+             mc:Ignorable="d"
+             d:DesignWidth="1000" d:DesignHeight="600"
+             d:DataContext="{d:DesignInstance Type=vm:TidyUpViewModel}">
+    <UserControl.Resources>
+        <!-- A long list that only builds the rows that show. -->
+        <ControlTemplate x:Key="ScrollingList" TargetType="ItemsControl">
+            <ScrollViewer Focusable="False" CanContentScroll="True" Padding="0,0,12,0">
+                <ItemsPresenter />
+            </ScrollViewer>
+        </ControlTemplate>
+        <ItemsPanelTemplate x:Key="VirtualPanel">
+            <VirtualizingStackPanel />
+        </ItemsPanelTemplate>
+
+        <!-- One capitalisation fix: tick, what and why, the text now, what it becomes (can be changed), which songs. -->
+        <DataTemplate x:Key="CaseFixTemplate" DataType="{x:Type vm:CaseFixViewModel}">
+            <Border Margin="0,0,0,8" Padding="14,10" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource PopupBorderBrush}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="180" />
+                    </Grid.ColumnDefinitions>
+                    <CheckBox Style="{StaticResource BoxCheckBoxStyle}" IsChecked="{Binding IsChosen}" VerticalAlignment="Center"
+                              AutomationProperties.Name="{Binding ChooseName}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,12,0">
+                        <TextBlock Text="{Binding FieldText}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding ReasonText}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding From}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource TextSecondaryBrush}" ToolTip="{Binding From}" />
+                    <TextBlock Grid.Column="3" Text="&#xE72A;" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="12,0"
+                               VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBox Grid.Column="4" Style="{StaticResource InputBoxStyle}" Text="{Binding To, UpdateSourceTrigger=PropertyChanged}"
+                             VerticalAlignment="Center" AutomationProperties.Name="{Binding From, StringFormat=New text for {0}}" />
+                    <TextBlock Grid.Column="5" Text="{Binding SongsText}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                               VerticalAlignment="Center" Margin="14,0,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding SongsText}" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- An album (or a song) without a cover: its picture (drop one on the row), what it is, and ways to give it one. -->
+        <DataTemplate x:Key="MissingCoverTemplate" DataType="{x:Type vm:MissingCoverViewModel}">
+            <Border Margin="0,0,0,8" Padding="12,10" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource PopupBorderBrush}"
+                    Background="Transparent" infra:CoverDrop.Target="{Binding Target}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <controls:CoverArt Width="48" Height="48" CornerRadius="4" DecodeSize="48" CoverId="{Binding ShownCoverId}" />
+                    <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                        <Button Style="{StaticResource LinkButtonStyle}" Content="{Binding Title}" FontWeight="SemiBold" HorizontalAlignment="Left"
+                                ToolTip="{Binding OpenToolTip}"
+                                Command="{Binding DataContext.OpenMissingCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                        <TextBlock Text="{Binding Artist}" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Details}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="Find online…" Padding="14,6" FontSize="13"
+                                ToolTip="Look for this album on MusicBrainz and the Cover Art Archive"
+                                AutomationProperties.Name="{Binding Title, StringFormat=Find a cover online for {0}}"
+                                Command="{Binding DataContext.FindCoverOnlineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="Choose a picture…" Padding="14,6" FontSize="13" Margin="8,0,0,0"
+                                ToolTip="Pick a picture file; it goes into the music files of the songs without a cover"
+                                AutomationProperties.Name="{Binding Title, StringFormat=Choose a cover for {0}}"
+                                Command="{Binding DataContext.ChoosePictureCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                        <Button Style="{StaticResource IconButtonStyle}" Content="&#xE77F;" Margin="6,0,0,0" ToolTip="Paste a picture you copied"
+                                AutomationProperties.Name="{Binding Title, StringFormat=Paste a cover for {0}}"
+                                Command="{Binding DataContext.PastePictureCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- A file the organiser would move. -->
+        <DataTemplate x:Key="MoveTemplate" DataType="{x:Type vm:FileMoveViewModel}">
+            <Grid Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <controls:CoverArt Width="36" Height="36" CornerRadius="4" DecodeSize="36" CoverId="{Binding Move.Track.CoverId}" VerticalAlignment="Top" />
+                <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                    <TextBlock Text="{Binding To}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Move.To}" />
+                    <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Move.From}">
+                        <Run Text="now in" /> <Run Text="{Binding From, Mode=OneWay}" />
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <!-- "Nothing to do" in the middle of a part. -->
+        <Style x:Key="AllDoneTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,16,0,6" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="28,26,16,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,12,0">
+            <TextBlock Text="Tidy up" Style="{StaticResource PageTitleStyle}" />
+            <StackPanel x:Name="SectionChoice" Orientation="Horizontal" Margin="0,14,0,0">
+                <RadioButton Style="{StaticResource ChipRadioButtonStyle}" Content="Capitalisation" GroupName="TidySection" AutomationProperties.Name="Capitalisation"
+                             IsChecked="{Binding Section, Converter={StaticResource EnumMatch}, ConverterParameter=Capitalisation}" />
+                <RadioButton Style="{StaticResource ChipRadioButtonStyle}" Content="Missing covers" GroupName="TidySection" AutomationProperties.Name="Missing covers"
+                             IsChecked="{Binding Section, Converter={StaticResource EnumMatch}, ConverterParameter=Covers}" />
+                <RadioButton Style="{StaticResource ChipRadioButtonStyle}" Content="Organise files" GroupName="TidySection" AutomationProperties.Name="Organise files"
+                             IsChecked="{Binding Section, Converter={StaticResource EnumMatch}, ConverterParameter=Organise}" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Capitalisation -->
+        <StackPanel x:Name="CaseHeader" Grid.Row="1" Margin="0,16,12,16" Visibility="{Binding IsCapitalisation, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" MaxWidth="820" HorizontalAlignment="Left"
+                       Text="Song info written ALL IN CAPITALS or all in small letters, with extra spaces, or a name written differently in different songs. Untick what's meant that way, change the new text if you like, then fix the ticked ones: the change goes into the music files, and you can undo it." />
+            <TextBlock Text="{Binding CaseSummary}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0"
+                       Visibility="{Binding HasCaseFixes, Converter={StaticResource BoolToVisibility}}" />
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0" Visibility="{Binding HasCaseFixes, Converter={StaticResource BoolToVisibility}}">
+                <Button x:Name="FixButton" Style="{StaticResource PrimaryButtonStyle}" Content="{Binding FixText}" Command="{Binding FixChosenCommand}" AutomationProperties.Name="Fix the ticked ones" />
+                <Button Style="{StaticResource LinkButtonStyle}" Foreground="{DynamicResource AccentBrush}" Content="Tick all" Margin="16,0,0,0"
+                        VerticalAlignment="Center" Command="{Binding ChooseAllFixesCommand}" />
+                <Button Style="{StaticResource LinkButtonStyle}" Foreground="{DynamicResource AccentBrush}" Content="Untick all" Margin="14,0,0,0"
+                        VerticalAlignment="Center" Command="{Binding ChooseNoFixesCommand}" />
+            </StackPanel>
+        </StackPanel>
+        <ItemsControl x:Name="CaseList" Grid.Row="2" ItemsSource="{Binding CaseFixes}" ItemTemplate="{StaticResource CaseFixTemplate}" Focusable="False"
+                      Template="{StaticResource ScrollingList}" ItemsPanel="{StaticResource VirtualPanel}" AutomationProperties.Name="Capitalisation fixes"
+                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel" KeyboardNavigation.TabNavigation="Continue"
+                      Visibility="{Binding IsCapitalisation, Converter={StaticResource BoolToVisibility}}" />
+        <StackPanel Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,80" MaxWidth="460"
+                    Visibility="{Binding ShowNoCaseFixes, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="40" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+            <TextBlock Text="Nothing to fix" Style="{StaticResource AllDoneTitle}" />
+            <TextBlock Text="No song info is written in capitals or small letters, and every name is written the same way in all its songs."
+                       Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" TextAlignment="Center" />
+        </StackPanel>
+
+        <!-- Missing covers -->
+        <StackPanel x:Name="CoversHeader" Grid.Row="1" Margin="0,16,12,16" Visibility="{Binding IsCovers, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" MaxWidth="820" HorizontalAlignment="Left"
+                       Text="Albums and songs whose music files have no cover. Find one online, choose or paste a picture, or drop one on a row: it goes into the files of the songs that have none." />
+            <TextBlock Text="{Binding CoversSummary}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0"
+                       Visibility="{Binding HasMissingCovers, Converter={StaticResource BoolToVisibility}}" />
+        </StackPanel>
+        <ItemsControl x:Name="CoverList" Grid.Row="2" ItemsSource="{Binding MissingCovers}" ItemTemplate="{StaticResource MissingCoverTemplate}" Focusable="False"
+                      Template="{StaticResource ScrollingList}" ItemsPanel="{StaticResource VirtualPanel}" AutomationProperties.Name="Missing covers"
+                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel" KeyboardNavigation.TabNavigation="Continue"
+                      Visibility="{Binding IsCovers, Converter={StaticResource BoolToVisibility}}" />
+        <StackPanel Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,80" MaxWidth="460"
+                    Visibility="{Binding ShowNoMissingCovers, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="40" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+            <TextBlock Text="Every song has a cover" Style="{StaticResource AllDoneTitle}" />
+            <TextBlock Text="All the music files in your library have a cover picture." Foreground="{DynamicResource TextSecondaryBrush}"
+                       TextWrapping="Wrap" TextAlignment="Center" />
+        </StackPanel>
+
+        <!-- Organise files -->
+        <StackPanel x:Name="OrganiseHeader" Grid.Row="1" Margin="0,16,12,16" Visibility="{Binding IsOrganise, Converter={StaticResource BoolToVisibility}}">
+            <!-- Which way: into Artist\Album folders, or back out of them (everything right in the music folder). -->
+            <StackPanel x:Name="OrganiseWay" Orientation="Horizontal" Margin="0,0,0,12">
+                <RadioButton Style="{StaticResource ChipRadioButtonStyle}" Content="Into artist and album folders" GroupName="OrganiseWay"
+                             AutomationProperties.Name="Into artist and album folders"
+                             IsChecked="{Binding Flatten, Converter={StaticResource InverseBool}}" />
+                <RadioButton Style="{StaticResource ChipRadioButtonStyle}" Content="All in the music folder" GroupName="OrganiseWay"
+                             AutomationProperties.Name="All in the music folder" IsChecked="{Binding Flatten}" />
+            </StackPanel>
+            <TextBlock Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" MaxWidth="820" HorizontalAlignment="Left"
+                       Visibility="{Binding Flatten, Converter={StaticResource BoolToVisibility}}">
+                <Run Text="Takes every song out of its folders and puts it right in your music folder," />
+                <Run Text="{Binding MusicFolder, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" /><Run Text=", for another app that doesn't look into folders. File names stay the same. Likes, plays, star ratings and places in playlists stay with the songs, and you can undo it. Pictures stay in their folders; hidden songs stay where they are." />
+            </TextBlock>
+            <TextBlock Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" MaxWidth="820" HorizontalAlignment="Left"
+                       Visibility="{Binding Flatten, Converter={StaticResource InverseBoolToVisibility}}">
+                <Run Text="Moves each song into a folder for its artist and one for its album in your music folder:" />
+                <Run Text="{Binding MusicFolder, Mode=OneWay, StringFormat={}{0}\\Artist\\Album}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" /><Run Text=". Songs without an album go into the artist's folder. File names stay the same. Likes, plays, star ratings and places in playlists stay with the songs, and you can undo it. Hidden songs stay where they are." />
+            </TextBlock>
+            <TextBlock Text="{Binding OrganiseSummary}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0"
+                       Visibility="{Binding HasMoves, Converter={StaticResource BoolToVisibility}}" />
+            <TextBlock x:Name="CaseTip" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
+                       Visibility="{Binding ShowCaseTip, Converter={StaticResource BoolToVisibility}}">
+                <Run Text="Some song info is written in capitals or small letters: " /><Hyperlink Command="{Binding ShowCapitalisationCommand}"
+                    Foreground="{DynamicResource AccentBrush}" TextDecorations="None"><Run Text="fix the capitalisation first" /></Hyperlink><Run Text=", so the new folders get the fixed names." />
+            </TextBlock>
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0" Visibility="{Binding HasMoves, Converter={StaticResource BoolToVisibility}}">
+                <Button x:Name="MoveButton" Style="{StaticResource PrimaryButtonStyle}" Content="{Binding MoveText}" Command="{Binding MoveFilesCommand}"
+                        AutomationProperties.Name="Move the files" />
+                <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LookAgainCommand}" Margin="10,0,0,0" AutomationProperties.Name="Look again">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="Look again" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </StackPanel>
+        <ItemsControl x:Name="MoveList" Grid.Row="2" ItemsSource="{Binding Moves}" ItemTemplate="{StaticResource MoveTemplate}" Focusable="False"
+                      Template="{StaticResource ScrollingList}" ItemsPanel="{StaticResource VirtualPanel}" AutomationProperties.Name="Files to move"
+                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel"
+                      Visibility="{Binding IsOrganise, Converter={StaticResource BoolToVisibility}}" />
+        <StackPanel Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,80" MaxWidth="460"
+                    Visibility="{Binding ShowAllTidy, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="40" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+            <TextBlock Text="Your files are tidy" Style="{StaticResource AllDoneTitle}" />
+            <TextBlock Text="{Binding AllTidyText}" Foreground="{DynamicResource TextSecondaryBrush}"
+                       TextWrapping="Wrap" TextAlignment="Center" />
+        </StackPanel>
+    </Grid>
+</UserControl>

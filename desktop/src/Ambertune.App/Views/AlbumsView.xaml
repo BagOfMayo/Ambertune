@@ -1,0 +1,76 @@
+<UserControl x:Class="Ambertune.App.Views.AlbumsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Ambertune.App.ViewModels"
+             xmlns:vwp="clr-namespace:WpfToolkit.Controls;assembly=VirtualizingWrapPanel"
+             xmlns:infra="clr-namespace:Ambertune.App.Infrastructure"
+             mc:Ignorable="d"
+             d:DesignWidth="900" d:DesignHeight="600"
+             d:DataContext="{d:DesignInstance Type=vm:AlbumsViewModel}">
+    <Grid>
+        <!-- Album grid -->
+        <Grid Margin="28,26,8,0" Visibility="{Binding IsShowingGrid, Converter={StaticResource BoolToVisibility}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid Margin="0,0,20,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Albums" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock Text="{Binding CountText}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" />
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <RadioButton Style="{StaticResource ChipRadioButtonStyle}" Content="Name"
+                                     IsChecked="{Binding SortMode, Converter={StaticResource EnumMatch}, ConverterParameter=Title}" />
+                        <RadioButton Style="{StaticResource ChipRadioButtonStyle}" Content="Most played" ToolTip="The albums you've listened to the most first"
+                                     IsChecked="{Binding SortMode, Converter={StaticResource EnumMatch}, ConverterParameter=MostPlayed}" />
+                        <RadioButton Style="{StaticResource ChipRadioButtonStyle}" Content="Artist"
+                                     IsChecked="{Binding SortMode, Converter={StaticResource EnumMatch}, ConverterParameter=Artist}" />
+                        <RadioButton Style="{StaticResource ChipRadioButtonStyle}" Content="Year"
+                                     IsChecked="{Binding SortMode, Converter={StaticResource EnumMatch}, ConverterParameter=Year}" />
+                        <RadioButton Style="{StaticResource ChipRadioButtonStyle}" Content="Recently added"
+                                     IsChecked="{Binding SortMode, Converter={StaticResource EnumMatch}, ConverterParameter=Recent}" />
+                    </StackPanel>
+                </StackPanel>
+                <TextBox x:Name="SearchBox" Grid.Column="1" Width="300" VerticalAlignment="Top"
+                         Style="{StaticResource SearchBoxStyle}" Tag="Search albums or artists" AutomationProperties.Name="Search"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+            </Grid>
+
+            <!-- Virtualized: only tiles on screen are created, so hundreds of albums stay fast. -->
+            <vwp:VirtualizingItemsControl Grid.Row="1" Margin="-12,0,0,0" Focusable="False" infra:AutomationTree.RefreshOnItemsChanged="True"
+                                          infra:AlbumTiles.IsHost="True"
+                                          ItemsSource="{Binding AlbumsView}" ItemTemplate="{StaticResource AlbumTileTemplate}"
+                                          VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                                          VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.CacheLengthUnit="Page" VirtualizingPanel.CacheLength="1"
+                                          ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <vwp:VirtualizingWrapPanel Orientation="Horizontal" SpacingMode="Uniform" StretchItems="False" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </vwp:VirtualizingItemsControl>
+
+            <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,80"
+                        Visibility="{Binding ShowEmpty, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="&#xE93C;" FontFamily="{StaticResource IconFont}" FontSize="40" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+                <TextBlock Text="No albums yet" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,0" />
+            </StackPanel>
+            <TextBlock Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,80"
+                       Foreground="{DynamicResource TextSecondaryBrush}" FontSize="15"
+                       Visibility="{Binding ShowNoMatches, Converter={StaticResource BoolToVisibility}}">
+                <Run Text="No albums match" /> <Run Text="{Binding SearchText, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+            </TextBlock>
+        </Grid>
+
+        <!-- Open album -->
+        <ContentControl Content="{Binding Detail}" Focusable="False"
+                        Visibility="{Binding Detail, Converter={StaticResource NotNullToVisibility}}" />
+    </Grid>
+</UserControl>

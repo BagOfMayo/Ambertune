@@ -1,0 +1,34 @@
+<UserControl x:Class="Ambertune.App.Views.ToolEntryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Ambertune.App.ViewModels"
+             mc:Ignorable="d"
+             d:DesignWidth="700"
+             d:DataContext="{d:DesignInstance Type=vm:ToolEntry}">
+    <!-- One helper program: name, status, and Download / Stop. DataContext: ToolEntry. -->
+    <Grid Margin="0,4">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="110" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+            <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"
+                       ToolTip="{Binding StatusText}" />
+            <ProgressBar Style="{StaticResource ThinProgressBarStyle}" Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}" Margin="0,6,0,0"
+                         MaxWidth="320" HorizontalAlignment="Left" Width="320"
+                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button Style="{StaticResource LinkButtonStyle}" Foreground="{DynamicResource AccentBrush}" Content="{Binding DownloadText}"
+                    Command="{Binding InstallCommand}" AutomationProperties.Name="{Binding Name, StringFormat=Download {0}}"
+                    Visibility="{Binding CanInstall, Converter={StaticResource BoolToVisibility}}" />
+            <Button Style="{StaticResource LinkButtonStyle}" Foreground="{DynamicResource TextSecondaryBrush}" Content="Stop"
+                    Command="{Binding CancelDownloadCommand}" AutomationProperties.Name="{Binding Name, StringFormat=Stop downloading {0}}"
+                    Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

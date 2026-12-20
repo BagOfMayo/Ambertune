@@ -1,0 +1,179 @@
+<Window x:Class="Ambertune.App.Views.MiniPlayerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:Ambertune.App.ViewModels"
+        xmlns:controls="clr-namespace:Ambertune.App.Controls"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:NowPlayingViewModel}"
+        Title="{Binding MiniPlayerTitle}" SizeToContent="WidthAndHeight" WindowStyle="None" ResizeMode="NoResize"
+        AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="True" WindowStartupLocation="Manual"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True" AutomationProperties.AutomationId="MiniPlayer">
+    <Window.Resources>
+        <!-- The volume button (next to the position bar, or next to the other buttons when the bar is hidden). -->
+        <Style x:Key="MiniVolumeButtonStyle" TargetType="Button" BasedOn="{StaticResource SmallIconButtonStyle}">
+            <Setter Property="Content" Value="&#xE767;" />
+            <Setter Property="ToolTip" Value="Volume (click, or scroll over it)" />
+            <Setter Property="AutomationProperties.Name" Value="Mini player volume" />
+            <EventSetter Event="Click" Handler="OnVolumeClick" />
+            <EventSetter Event="MouseWheel" Handler="OnVolumeWheel" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Player.IsMuted}" Value="True">
+                    <Setter Property="Content" Value="&#xE74F;" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <!-- The mini player: drag it anywhere; it stays on top of other windows. Right-click it to hide parts (it gets
+         smaller) or make its background see-through. Its size follows what it shows. -->
+    <Grid>
+        <!-- The background on its own layer, so only it turns see-through (the song and the buttons stay solid). -->
+        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource PopupBorderBrush}" BorderThickness="1"
+                Opacity="{Binding MiniOptions.BackgroundOpacity}" />
+        <!-- A glow in the cover's colour from the left (Settings › Appearance); see-through with the background. -->
+        <controls:CoverGlow Place="MiniPlayer" Margin="1" CoverId="{Binding Player.CurrentTrack.CoverId}" Strength="0.45" Fade="0.8"
+                            Opacity="{Binding MiniOptions.BackgroundOpacity}" AutomationProperties.Name="Mini player cover colour" />
+        <Border x:Name="Root" BorderThickness="1" Background="Transparent" MouseLeftButtonDown="OnDrag" ContextMenuOpening="OnMenuOpening">
+            <Border.ContextMenu>
+                <ContextMenu />
+            </Border.ContextMenu>
+            <Grid Margin="10,10,8,6">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <controls:CoverArt Width="56" Height="56" CornerRadius="6" DecodeSize="56" CoverId="{Binding Player.CurrentTrack.CoverId}"
+                                       ToolTip="Double-click to go back to the full window" AutomationProperties.Name="Cover of the current song"
+                                       MouseLeftButtonDown="OnCoverClicked"
+                                       Visibility="{Binding MiniOptions.ShowCover, Converter={StaticResource BoolToVisibility}}" />
+                    <!-- A fixed width: a long title is cut off (hover shows it) rather than resizing the window; with "Show full song
+                         names" the window widens to the whole title and artist (up to 600 px of them). -->
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Width" Value="130" />
+                                <Setter Property="Margin" Value="12,0,6,0" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding MiniOptions.ShowCover}" Value="False">
+                                        <Setter Property="Margin" Value="2,0,6,0" />
+                                    </DataTrigger>
+                                    <!-- The volume button takes its room from the song, so the window doesn't grow. -->
+                                    <DataTrigger Binding="{Binding MiniOptions.VolumeInTopRow}" Value="True">
+                                        <Setter Property="Width" Value="100" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding MiniOptions.FullNames}" Value="True">
+                                        <Setter Property="Width" Value="NaN" />
+                                        <Setter Property="MinWidth" Value="100" />
+                                        <Setter Property="MaxWidth" Value="600" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="{Binding Player.CurrentTrack.Title, FallbackValue='Nothing playing', TargetNullValue='Nothing playing'}"
+                                   FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                   ToolTip="{Binding Player.CurrentTrack.Title}" AutomationProperties.Name="Mini player song" />
+                        <TextBlock Text="{Binding Player.CurrentTrack.Artist}" FontSize="12" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" ToolTip="{Binding Player.CurrentTrack.Artist}"
+                                   AutomationProperties.Name="Mini player artist"
+                                   Visibility="{Binding MiniOptions.ShowArtist, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                    <controls:LikeButton Grid.Column="2" Margin="0,0,4,0" VerticalAlignment="Center"
+                                         Item="{Binding Player.CurrentTrack}" IsLiked="{Binding Player.CurrentTrack.IsLiked}" Place="PlayerBar">
+                        <controls:LikeButton.Style>
+                            <Style TargetType="controls:LikeButton" BasedOn="{StaticResource {x:Type controls:LikeButton}}">
+                                <Style.Triggers>
+                                    <!-- Nothing playing: keep its room, so the window doesn't change size. -->
+                                    <DataTrigger Binding="{Binding Player.HasTrack}" Value="False">
+                                        <Setter Property="Visibility" Value="Hidden" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding MiniOptions.ShowLike}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </controls:LikeButton.Style>
+                    </controls:LikeButton>
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource SmallIconButtonStyle}" Width="32" Height="32" Content="&#xE892;"
+                                Command="{Binding PreviousCommand}" ToolTip="Previous" AutomationProperties.Name="Mini player previous" Visibility="{Binding MiniOptions.ShowControls, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Style="{StaticResource SmallIconButtonStyle}" Width="32" Height="32" FontSize="15" Margin="2,0"
+                                Command="{Binding PlayPauseCommand}" ToolTip="Play / Pause" AutomationProperties.Name="Mini player play/pause" Visibility="{Binding MiniOptions.ShowControls, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock>
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="&#xE768;" />
+                                        <Setter Property="Margin" Value="2,0,0,0" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Player.IsPlaying}" Value="True">
+                                                <Setter Property="Text" Value="&#xE769;" />
+                                                <Setter Property="Margin" Value="0" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Button>
+                        <Button Style="{StaticResource SmallIconButtonStyle}" Width="32" Height="32" Content="&#xE893;"
+                                Command="{Binding NextCommand}" ToolTip="Next" AutomationProperties.Name="Mini player next" Visibility="{Binding MiniOptions.ShowControls, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Style="{StaticResource MiniVolumeButtonStyle}" Margin="2,0,0,0"
+                                Visibility="{Binding MiniOptions.VolumeInTopRow, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Style="{StaticResource SmallIconButtonStyle}" Width="30" Height="30" Content="&#xE740;" FontSize="12" Margin="4,0,0,0"
+                                Click="OnExpand" ToolTip="Back to the full window" AutomationProperties.Name="Back to the full window" />
+                    </StackPanel>
+                </Grid>
+                <Grid Grid.Row="1" Margin="0,6,0,0" Visibility="{Binding MiniOptions.ShowPosition, Converter={StaticResource BoolToVisibility}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <controls:MediaSlider x:Name="SeekSlider" Style="{StaticResource MediaSliderStyle}"
+                                          Minimum="0" Maximum="{Binding DurationSeconds}"
+                                          Value="{Binding PositionSeconds, Mode=OneWay}"
+                                          IsDragging="{Binding IsSeeking, Mode=OneWayToSource}"
+                                          CommitCommand="{Binding SeekCommand}"
+                                          IsEnabled="{Binding Player.HasTrack}" AutomationProperties.Name="Mini player seek" />
+                    <!-- Negative margins: the button doesn't make the row taller than the bar. -->
+                    <Button Grid.Column="1" Style="{StaticResource MiniVolumeButtonStyle}" Width="26" Height="24" FontSize="12" Margin="8,-3,1,-3"
+                            Visibility="{Binding MiniOptions.VolumeInBottomRow, Converter={StaticResource BoolToVisibility}}" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- The volume, shown above the volume button (outside the window, so the mini player keeps its size). -->
+        <Popup x:Name="VolumePopup" StaysOpen="False" Placement="Top" VerticalOffset="-4" AllowsTransparency="True" PopupAnimation="Fade"
+               Closed="OnVolumePopupClosed">
+            <Border Background="{DynamicResource PopupBrush}" BorderBrush="{DynamicResource PopupBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="4,4,10,4">
+                <StackPanel Orientation="Horizontal">
+                    <Button Command="{Binding ToggleMuteCommand}" ToolTip="Mute" AutomationProperties.Name="Mini player mute">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SmallIconButtonStyle}">
+                                <Setter Property="Content" Value="&#xE767;" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Player.IsMuted}" Value="True">
+                                        <Setter Property="Content" Value="&#xE74F;" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <controls:MediaSlider Width="120" Margin="6,0,8,0" VerticalAlignment="Center" Style="{StaticResource MediaSliderStyle}"
+                                          Minimum="0" Maximum="1" WheelStep="0.05" Value="{Binding Player.Volume}"
+                                          AutomationProperties.Name="Mini player volume level" />
+                    <TextBlock Text="{Binding Player.Volume, StringFormat={}{0:0%}}" Width="34" TextAlignment="Right" VerticalAlignment="Center"
+                               FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                </StackPanel>
+            </Border>
+        </Popup>
+    </Grid>
+</Window>

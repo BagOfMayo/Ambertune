@@ -1,0 +1,106 @@
+<Window x:Class="Ambertune.App.Views.PlaylistWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Ambertune.App.Controls"
+        Title="New playlist" Style="{StaticResource RoundedDialogStyle}" Width="640" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource SurfaceBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True">
+    <!-- A new playlist (its name; a playlist of chosen songs or a smart one), or a smart playlist's rules. Enter saves, Esc cancels. -->
+    <StackPanel Margin="24,20,24,22">
+        <TextBlock x:Name="Heading" Text="New playlist" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock x:Name="Message" Text="Give your playlist a name." Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,8,0,0" />
+        <TextBox x:Name="NameBox" Style="{StaticResource InputBoxStyle}" Margin="0,16,0,0" AutomationProperties.Name="Name" MaxLength="100" />
+
+        <!-- New playlists only: which kind. -->
+        <UniformGrid x:Name="KindChoice" Columns="2" Margin="0,14,0,0">
+            <RadioButton x:Name="RegularOption" Style="{StaticResource OptionRadioButtonStyle}" GroupName="Kind" Margin="0,0,5,0" IsChecked="True"
+                         AutomationProperties.Name="Playlist: you choose the songs" Checked="OnKindChosen">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <controls:PlaylistIcon IconSize="20" VerticalAlignment="Top" Margin="0,2,0,0" />
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                        <TextBlock Text="Playlist" FontWeight="SemiBold" />
+                        <TextBlock Text="You choose the songs, and their order" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                    </StackPanel>
+                </Grid>
+            </RadioButton>
+            <RadioButton x:Name="SmartOption" Style="{StaticResource OptionRadioButtonStyle}" GroupName="Kind" Margin="5,0,0,0"
+                         AutomationProperties.Name="Smart playlist: songs that match your rules" Checked="OnKindChosen">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <controls:PlaylistIcon IconSize="20" IsSmart="True" VerticalAlignment="Top" Margin="0,2,0,0" />
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                        <TextBlock Text="Smart playlist" FontWeight="SemiBold" />
+                        <TextBlock Text="Songs that match rules you set, kept up to date" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                    </StackPanel>
+                </Grid>
+            </RadioButton>
+        </UniformGrid>
+
+        <!-- The rules (smart playlists). -->
+        <StackPanel x:Name="RulesPanel" Margin="0,20,0,0" Visibility="Collapsed">
+            <TextBlock Text="Rules" FontWeight="SemiBold" />
+            <WrapPanel x:Name="MatchLine" Margin="0,6,0,0">
+                <TextBlock Text="Songs that match" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <Button x:Name="MatchButton" Style="{StaticResource SecondaryButtonStyle}" Padding="12,5" FontSize="13" Margin="8,0" Click="OnMatchClick"
+                        AutomationProperties.Name="Match all or any of the rules">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="MatchText" Text="all" VerticalAlignment="Center" />
+                        <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="10" VerticalAlignment="Center" Margin="8,1,0,0" />
+                    </StackPanel>
+                </Button>
+                <TextBlock Text="of these rules:" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+            </WrapPanel>
+            <TextBlock x:Name="NoRulesText" Margin="0,6,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
+                       Text="No rules: every song is in it. Add rules to choose which ones (or keep it, with an order and a number of songs, for a top list)." />
+            <!-- Many rules scroll (the window stays on the screen). -->
+            <ScrollViewer x:Name="RuleScroller" MaxHeight="300" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,10,0,0">
+                <StackPanel x:Name="RuleRows" />
+            </ScrollViewer>
+            <Button x:Name="AddRuleButton" Style="{StaticResource SecondaryButtonStyle}" Padding="12,5" FontSize="13" HorizontalAlignment="Left" Margin="0,2,0,0"
+                    Click="OnAddRule" AutomationProperties.Name="Add a rule">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Text="Add a rule" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+
+            <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,18,0,14" SnapsToDevicePixels="True" />
+            <WrapPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,28,6">
+                    <TextBlock Text="Order" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <Button x:Name="OrderButton" Style="{StaticResource SecondaryButtonStyle}" Padding="12,5" FontSize="13" Margin="10,0,0,0" Click="OnOrderClick"
+                            AutomationProperties.Name="Order of the songs">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="OrderText" Text="Artist, album, track" VerticalAlignment="Center" />
+                            <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="10" VerticalAlignment="Center" Margin="8,1,0,0" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                    <TextBlock Text="Up to" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBox x:Name="LimitBox" Style="{StaticResource FieldBoxStyle}" Width="64" Height="30" Margin="10,0,8,0" MaxLength="5" Tag="all"
+                             VerticalContentAlignment="Center" AutomationProperties.Name="Up to how many songs (empty: all)"
+                             ToolTip="Keep only the first so many songs (in the order chosen); empty: all of them" TextChanged="OnLimitChanged" />
+                    <TextBlock Text="songs" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                </StackPanel>
+            </WrapPanel>
+            <TextBlock x:Name="CountText" Margin="0,10,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
+                       AutomationProperties.AutomationId="SmartCount" />
+        </StackPanel>
+
+        <TextBlock x:Name="ErrorText" Foreground="{DynamicResource ErrorBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="Collapsed" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+            <Button x:Name="CancelButton" Content="Cancel" Style="{StaticResource SecondaryButtonStyle}" Padding="18,7" FontSize="13" IsCancel="True" />
+            <Button x:Name="AcceptButton" Content="Create" Style="{StaticResource PrimaryButtonStyle}" Padding="18,7" FontSize="13" Margin="10,0,0,0"
+                    IsDefault="True" Click="OnAccept" />
+        </StackPanel>
+    </StackPanel>
+</Window>

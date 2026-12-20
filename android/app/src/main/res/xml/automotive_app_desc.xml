@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android Auto: Ambertune is a music app (the car shows its library and player in the car's own style). -->
+<automotiveApp>
+    <uses name="media" />
+</automotiveApp>

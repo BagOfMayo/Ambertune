@@ -1,0 +1,9 @@
+# Line endings for files whose tools need one kind (everything else follows git's settings).
+android/gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.jar binary
+# Made-up song files and library files for the tests: bytes, never line endings.
+android/app/src/test/resources/audiohash/** binary
+*.ambertune binary

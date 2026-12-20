@@ -1,0 +1,11 @@
+# Files no part of the repo should keep. desktop/ and android/ have their own lists.
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+.DS_Store
+*.swp
+*~
+
+# Local notes, not part of the project.
+docs/notes/

@@ -1,0 +1,37 @@
+<UserControl x:Class="Ambertune.App.Views.ImportOptionsBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Ambertune.App.ViewModels"
+             mc:Ignorable="d"
+             d:DesignWidth="800"
+             d:DataContext="{d:DesignInstance Type=vm:ImportOptionsViewModel}">
+    <!-- MP3 quality chips and the folder new songs go into. DataContext: ImportOptionsViewModel. -->
+    <WrapPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,0,28,8" VerticalAlignment="Center">
+            <TextBlock Text="Quality" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <ItemsControl ItemsSource="{Binding Qualities}" Focusable="False" AutomationProperties.Name="MP3 quality">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:QualityChoice}">
+                        <!-- No GroupName: both import pages show these chips, and the view model keeps exactly one selected. -->
+                        <RadioButton Style="{StaticResource ChipRadioButtonStyle}" Content="{Binding Label}" IsChecked="{Binding IsSelected}"
+                                     AutomationProperties.Name="{Binding Label}" Padding="12,5" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,8" VerticalAlignment="Center">
+            <TextBlock Text="Save to" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <TextBlock x:Name="FolderText" Text="{Binding FolderText}" ToolTip="{Binding FolderText}" MaxWidth="360" TextTrimming="CharacterEllipsis"
+                       VerticalAlignment="Center" />
+            <Button Style="{StaticResource LinkButtonStyle}" Foreground="{DynamicResource AccentBrush}" Content="Change…" Margin="12,0,0,0"
+                    VerticalAlignment="Center" Command="{Binding ChangeFolderCommand}" AutomationProperties.Name="Change folder for new songs" />
+        </StackPanel>
+    </WrapPanel>
+</UserControl>

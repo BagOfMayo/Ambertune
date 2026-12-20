@@ -1,0 +1,256 @@
+<Window x:Class="Ambertune.App.Views.ProfilePickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:Ambertune.App.ViewModels"
+        xmlns:controls="clr-namespace:Ambertune.App.Controls"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:ProfilePickerViewModel}"
+        Title="Ambertune" Width="880" Height="620" MinWidth="560" MinHeight="500"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True">
+    <Window.Resources>
+        <!-- A tile: rounded, lit on hover; keyboard focus draws an accent ring. -->
+        <Style x:Key="TileButtonStyle" TargetType="Button">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="8" />
+            <Setter Property="FocusVisualStyle">
+                <Setter.Value>
+                    <Style>
+                        <Setter Property="Control.Template">
+                            <Setter.Value>
+                                <ControlTemplate>
+                                    <Rectangle RadiusX="14" RadiusY="14" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2" SnapsToDevicePixels="True" />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="14">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate DataType="{x:Type vm:ProfileTile}">
+            <Button Style="{StaticResource TileButtonStyle}" Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                    CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding FolderText}"
+                    ToolTip="{Binding MusicFolder}" ToolTipService.InitialShowDelay="900" ContextMenuOpening="OnTileMenuOpening">
+                <Button.ContextMenu>
+                    <ContextMenu />
+                </Button.ContextMenu>
+                <Grid Width="172" Height="226">
+                    <StackPanel Margin="14,22,14,12">
+                        <controls:ProfileAvatar Width="108" Height="108" Initial="{Binding Initial}" Fill="{Binding ColorBrush}" Picture="{Binding Picture}" />
+                        <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" TextAlignment="Center" TextTrimming="CharacterEllipsis"
+                                   Margin="0,16,0,0" />
+                        <!-- "\Music   1,234 songs": a long folder name is trimmed before its song count is. -->
+                        <controls:TrimFirstPanel HorizontalAlignment="Center" Margin="0,4,0,0" TextElement.FontSize="12"
+                                                 TextElement.Foreground="{DynamicResource TextSecondaryBrush}">
+                            <TextBlock Text="{Binding FolderName}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding SongsText}" Margin="8,0,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SongsText}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </controls:TrimFirstPanel>
+                        <TextBlock Text="{Binding OpenedText}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextAlignment="Center"
+                                   Margin="0,3,0,0" />
+                    </StackPanel>
+                    <!-- Rename, picture, delete (the same menu as a right-click). Keyboard: the menu key, F2, Delete. -->
+                    <Button Style="{StaticResource SmallIconButtonStyle}" Content="&#xE712;" HorizontalAlignment="Right" VerticalAlignment="Top"
+                            Margin="0,8,8,0" Focusable="False" IsTabStop="False" Click="OnTileMoreClick" ToolTip="Rename, picture, delete"
+                            AutomationProperties.Name="{Binding MoreName}" />
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:NewProfileTile}">
+            <Button Style="{StaticResource TileButtonStyle}" Command="{Binding DataContext.StartNewProfileCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                    AutomationProperties.Name="New profile">
+                <Grid Width="172" Height="226">
+                    <StackPanel Margin="14,22,14,12">
+                        <Grid Width="108" Height="108">
+                            <Ellipse Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="2" StrokeDashArray="3 2.5" />
+                            <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="32" Foreground="{DynamicResource TextSecondaryBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                        <TextBlock Text="New profile" FontSize="16" FontWeight="SemiBold" TextAlignment="Center" Margin="0,16,0,0" />
+                        <TextBlock Text="With its own music folder" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Center"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <!-- A colour swatch: a ring shows the one chosen. -->
+        <Style x:Key="SwatchStyle" TargetType="ListBoxItem">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+            <Setter Property="ToolTip" Value="{Binding Name}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid Width="38" Height="38" Margin="0,0,6,0" Background="Transparent" Cursor="Hand">
+                            <Ellipse x:Name="Ring" Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="2" Visibility="Hidden" />
+                            <controls:ProfileAvatar Margin="6" Fill="{Binding Brush}" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <!-- Ambertune's logo, top left -->
+        <StackPanel Orientation="Horizontal" Margin="24,20,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Image Source="{StaticResource LogoImage}" Width="28" Height="28" AutomationProperties.Name="Ambertune logo" />
+            <TextBlock Text="Ambertune" FontSize="16" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <!-- ===== The profiles ===== -->
+        <Grid Margin="32,64,32,20" Visibility="{Binding IsProfilesPage, Converter={StaticResource BoolToVisibility}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Text="{Binding Heading}" FontSize="30" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock Grid.Row="1" Text="{Binding Intro}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" TextAlignment="Center"
+                       LineHeight="20" MaxWidth="600" Margin="0,10,0,0" />
+            <Border Grid.Row="2" Background="{DynamicResource DangerBackgroundBrush}" CornerRadius="8" Padding="14,9" Margin="0,16,0,0" MaxWidth="600"
+                    HorizontalAlignment="Center" Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE783;" FontFamily="{StaticResource IconFont}" Foreground="{DynamicResource ErrorBrush}" VerticalAlignment="Top"
+                               Margin="0,2,10,0" />
+                    <TextBlock Text="{Binding Error}" TextWrapping="Wrap" MaxWidth="540" AutomationProperties.AutomationId="PickerError" />
+                </StackPanel>
+            </Border>
+            <ScrollViewer Grid.Row="3" Margin="0,22,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <ItemsControl x:Name="TileList" ItemsSource="{Binding Tiles}" HorizontalAlignment="Center" Focusable="False"
+                              KeyboardNavigation.DirectionalNavigation="Contained" AutomationProperties.Name="Profiles">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel HorizontalAlignment="Center" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </ScrollViewer>
+            <TextBlock Grid.Row="4" Text="Right-click a profile to rename it, give it a picture or delete it." FontSize="12"
+                       Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" Margin="0,12,0,0" />
+        </Grid>
+
+        <!-- ===== A new profile: name and colour, then its music folder ===== -->
+        <ScrollViewer Margin="0,56,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                      Visibility="{Binding IsProfilesPage, Converter={StaticResource InverseBoolToVisibility}}">
+            <StackPanel Width="460" Margin="0,8,0,24" HorizontalAlignment="Center">
+                <controls:ProfileAvatar Width="96" Height="96" Initial="{Binding NewInitial}" Fill="{Binding NewColor.Brush}" HorizontalAlignment="Center" />
+                <TextBlock Text="{Binding Heading}" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           Margin="0,18,0,0" />
+                <TextBlock Text="{Binding Intro}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" TextAlignment="Center"
+                           LineHeight="20" Margin="0,8,0,0" />
+
+                <!-- Name and colour -->
+                <StackPanel Margin="0,26,0,0" Visibility="{Binding IsNamePage, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Name" FontWeight="SemiBold" />
+                    <TextBox x:Name="NameBox" Style="{StaticResource InputBoxStyle}" Margin="0,8,0,0" MaxLength="40"
+                             Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Profile name">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Enter" Command="{Binding NextCommand}" />
+                        </TextBox.InputBindings>
+                    </TextBox>
+                    <TextBlock Text="{Binding NameProblem}" Foreground="{DynamicResource ErrorBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"
+                               Visibility="{Binding HasNameProblem, Converter={StaticResource BoolToVisibility}}" AutomationProperties.AutomationId="NameProblem" />
+                    <TextBlock Text="Colour" FontWeight="SemiBold" Margin="0,22,0,0" />
+                    <ListBox x:Name="ColorList" ItemsSource="{Binding Colors}" SelectedItem="{Binding NewColor}" Margin="-6,6,0,0"
+                             Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource SwatchStyle}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Colour">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                    </ListBox>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,30,0,0">
+                        <Button Content="Cancel" Style="{StaticResource SecondaryButtonStyle}" Padding="18,7" Command="{Binding BackCommand}"
+                                Visibility="{Binding HasProfiles, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Content="Next" Style="{StaticResource PrimaryButtonStyle}" Padding="22,7" Margin="10,0,0,0" Command="{Binding NextCommand}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Music folder -->
+                <StackPanel Margin="0,26,0,0" Visibility="{Binding IsFolderPage, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Music folder" FontWeight="SemiBold" />
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <!-- Scrolled to its end when a folder is chosen: the folder's own name matters more than the drive. -->
+                        <TextBox x:Name="FolderBox" Style="{StaticResource FieldBoxStyle}" IsReadOnly="True" Text="{Binding NewFolder, Mode=OneWay}"
+                                 ToolTip="{Binding NewFolder}" AutomationProperties.Name="Chosen music folder" />
+                        <Button x:Name="ChooseFolderButton" Grid.Column="1" Content="Choose folder…" Style="{StaticResource SecondaryButtonStyle}"
+                                Padding="14,7" Margin="10,0,0,0" Command="{Binding ChooseFolderCommand}" />
+                    </Grid>
+                    <TextBlock Text="{Binding FolderProblem}" Foreground="{DynamicResource ErrorBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"
+                               Visibility="{Binding HasFolderProblem, Converter={StaticResource BoolToVisibility}}" AutomationProperties.AutomationId="FolderProblem" />
+                    <!-- Another profile uses this folder too (or one inside it, or around it). -->
+                    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="8"
+                            Padding="14,10" Margin="0,14,0,0" Visibility="{Binding HasFolderWarning, Converter={StaticResource BoolToVisibility}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource IconFont}" Foreground="{DynamicResource AccentBrush}" Margin="0,2,10,0"
+                                       VerticalAlignment="Top" />
+                            <TextBlock Grid.Column="1" Text="{Binding FolderWarning}" TextWrapping="Wrap" LineHeight="19"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" AutomationProperties.AutomationId="FolderWarning" />
+                        </Grid>
+                    </Border>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,30,0,0">
+                        <Button Content="Back" Style="{StaticResource SecondaryButtonStyle}" Padding="18,7" Command="{Binding BackCommand}" />
+                        <Button Content="Create profile" Style="{StaticResource PrimaryButtonStyle}" Padding="18,7" Margin="10,0,0,0"
+                                Command="{Binding CreateCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

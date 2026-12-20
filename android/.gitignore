@@ -1,0 +1,17 @@
+# What Android builds and Android Studio make.
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# The desktop reference tool's build output (tools/desktop-reference).
+tools/desktop-reference/bin/
+tools/desktop-reference/obj/
+
+# Made by Gradle itself (the build daemon's Java); the build doesn't need it.
+gradle/gradle-daemon-jvm.properties

@@ -1,0 +1,2391 @@
+[
+  {
+    "name": "albums, album artists and folders",
+    "songs": [
+      {
+        "path": "Queen/A Night at the Opera/01 Death on Two Legs.mp3",
+        "title": "Death on Two Legs",
+        "artist": "Queen",
+        "album": "A Night at the Opera",
+        "track": 1,
+        "year": 1975
+      },
+      {
+        "path": "Queen/A Night at the Opera/11 Bohemian Rhapsody.mp3",
+        "title": "Bohemian Rhapsody",
+        "artist": "queen ",
+        "album": "a night at the opera",
+        "track": 11,
+        "year": 1975
+      },
+      {
+        "path": "Queen/Greatest Hits/01 Bohemian Rhapsody.mp3",
+        "title": "Bohemian Rhapsody",
+        "artist": "Queen",
+        "album": "Greatest Hits",
+        "track": 1,
+        "year": 1981
+      },
+      {
+        "path": "ABBA/Greatest Hits/01 SOS.mp3",
+        "title": "SOS",
+        "artist": "ABBA",
+        "album": "Greatest Hits",
+        "track": 1,
+        "year": 1975
+      },
+      {
+        "path": "Mix/Now 1/01 One.mp3",
+        "title": "One",
+        "artist": "Artist One",
+        "album": "Now 1",
+        "track": 1
+      },
+      {
+        "path": "Mix/Now 1/02 Two.mp3",
+        "title": "Two",
+        "artist": "Artist Two",
+        "album": "Now 1",
+        "track": 2
+      },
+      {
+        "path": "Mix/Now 1/03 Three.mp3",
+        "title": "Three",
+        "artist": "Artist One feat. Artist Three",
+        "album": "Now 1",
+        "track": 3
+      },
+      {
+        "path": "Split/Same Name/01 A.mp3",
+        "title": "A",
+        "artist": "First Band",
+        "album": "Same Name",
+        "track": 1
+      },
+      {
+        "path": "Split/Same Name/01 B.mp3",
+        "title": "B",
+        "artist": "Second Band",
+        "album": "Same Name",
+        "track": 1
+      },
+      {
+        "path": "Tagged/CD1/01 Start.mp3",
+        "title": "Start",
+        "artist": "Guest Singer",
+        "albumArtist": "The Orchestra",
+        "album": "Double",
+        "track": 1,
+        "disc": 1,
+        "year": 2001
+      },
+      {
+        "path": "Tagged/CD2/01 Again.mp3",
+        "title": "Again",
+        "artist": "The Orchestra",
+        "albumArtist": " the orchestra",
+        "album": "Double ",
+        "track": 1,
+        "disc": 2,
+        "year": 2001
+      },
+      {
+        "path": "Loose/song one.mp3",
+        "title": "song one",
+        "artist": "Queen",
+        "album": "Unknown Album"
+      },
+      {
+        "path": "Loose/song two.mp3",
+        "title": "song two",
+        "artist": "Nobody",
+        "album": ""
+      },
+      {
+        "path": "Loose/no artist.mp3",
+        "title": "no artist",
+        "artist": "Unknown Artist",
+        "album": "Unknown Album"
+      }
+    ],
+    "albums": [
+      {
+        "key": "queen\u001Fa night at the opera",
+        "title": "A Night at the Opera",
+        "artist": "Queen",
+        "unknown": false,
+        "songs": [
+          0,
+          1
+        ]
+      },
+      {
+        "key": "the orchestra\u001Fdouble",
+        "title": "Double",
+        "artist": "The Orchestra",
+        "unknown": false,
+        "songs": [
+          9,
+          10
+        ]
+      },
+      {
+        "key": "queen\u001Fgreatest hits",
+        "title": "Greatest Hits",
+        "artist": "Queen",
+        "unknown": false,
+        "songs": [
+          2
+        ]
+      },
+      {
+        "key": "abba\u001Fgreatest hits",
+        "title": "Greatest Hits",
+        "artist": "ABBA",
+        "unknown": false,
+        "songs": [
+          3
+        ]
+      },
+      {
+        "key": "various artists\u001Fnow 1",
+        "title": "Now 1",
+        "artist": "Various Artists",
+        "unknown": false,
+        "songs": [
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "key": "first band\u001Fsame name",
+        "title": "Same Name",
+        "artist": "First Band",
+        "unknown": false,
+        "songs": [
+          7
+        ]
+      },
+      {
+        "key": "second band\u001Fsame name",
+        "title": "Same Name",
+        "artist": "Second Band",
+        "unknown": false,
+        "songs": [
+          8
+        ]
+      },
+      {
+        "key": "\u001Funknown",
+        "title": "Unknown Album",
+        "artist": "Various Artists",
+        "unknown": true,
+        "songs": [
+          13,
+          11,
+          12
+        ]
+      }
+    ],
+    "artists": [
+      {
+        "key": "abba",
+        "name": "ABBA",
+        "unknown": false,
+        "songs": [
+          3
+        ],
+        "albums": [
+          {
+            "key": "abba\u001Fgreatest hits",
+            "songs": [
+              3
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "artist one",
+        "name": "Artist One",
+        "unknown": false,
+        "songs": [
+          4,
+          6
+        ],
+        "albums": [
+          {
+            "key": "\u001Eartist\u001Fartist one\u001Fnow 1",
+            "songs": [
+              4,
+              6
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "artist three",
+        "name": "Artist Three",
+        "unknown": false,
+        "songs": [
+          6
+        ],
+        "albums": [],
+        "featured": [
+          {
+            "key": "\u001Eartist\u001Fartist three\u001Fnow 1",
+            "songs": [
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "key": "artist two",
+        "name": "Artist Two",
+        "unknown": false,
+        "songs": [
+          5
+        ],
+        "albums": [
+          {
+            "key": "\u001Eartist\u001Fartist two\u001Fnow 1",
+            "songs": [
+              5
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "first band",
+        "name": "First Band",
+        "unknown": false,
+        "songs": [
+          7
+        ],
+        "albums": [
+          {
+            "key": "first band\u001Fsame name",
+            "songs": [
+              7
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "guest singer",
+        "name": "Guest Singer",
+        "unknown": false,
+        "songs": [
+          9
+        ],
+        "albums": [
+          {
+            "key": "\u001Eartist\u001Fguest singer\u001Fdouble",
+            "songs": [
+              9
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "nobody",
+        "name": "Nobody",
+        "unknown": false,
+        "songs": [
+          12
+        ],
+        "albums": [
+          {
+            "key": "\u001Eartist\u001Fnobody\u001F\u001Funknown",
+            "songs": [
+              12
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "the orchestra",
+        "name": "The Orchestra",
+        "unknown": false,
+        "songs": [
+          10
+        ],
+        "albums": [
+          {
+            "key": "the orchestra\u001Fdouble",
+            "songs": [
+              9,
+              10
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "queen",
+        "name": "Queen",
+        "unknown": false,
+        "songs": [
+          0,
+          1,
+          2,
+          11
+        ],
+        "albums": [
+          {
+            "key": "queen\u001Fgreatest hits",
+            "songs": [
+              2
+            ]
+          },
+          {
+            "key": "queen\u001Fa night at the opera",
+            "songs": [
+              0,
+              1
+            ]
+          },
+          {
+            "key": "\u001Eartist\u001Fqueen\u001F\u001Funknown",
+            "songs": [
+              11
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "second band",
+        "name": "Second Band",
+        "unknown": false,
+        "songs": [
+          8
+        ],
+        "albums": [
+          {
+            "key": "second band\u001Fsame name",
+            "songs": [
+              8
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "unknown artist",
+        "name": "Unknown Artist",
+        "unknown": true,
+        "songs": [
+          13
+        ],
+        "albums": [
+          {
+            "key": "\u001Eartist\u001Funknown artist\u001F\u001Funknown",
+            "songs": [
+              13
+            ]
+          }
+        ],
+        "featured": []
+      }
+    ],
+    "genres": [
+      {
+        "key": "genre\u001F",
+        "name": "No genre",
+        "unknown": true,
+        "songs": [
+          3,
+          4,
+          6,
+          5,
+          7,
+          9,
+          12,
+          10,
+          0,
+          1,
+          2,
+          11,
+          8,
+          13
+        ],
+        "albums": [
+          "the orchestra\u001Fdouble",
+          "queen\u001Fgreatest hits",
+          "queen\u001Fa night at the opera",
+          "abba\u001Fgreatest hits",
+          "various artists\u001Fnow 1",
+          "first band\u001Fsame name",
+          "second band\u001Fsame name"
+        ]
+      }
+    ],
+    "years": [
+      {
+        "key": "decade\u001F2000",
+        "name": "2000s",
+        "unknown": false,
+        "songs": [
+          9,
+          10
+        ],
+        "albums": [
+          "the orchestra\u001Fdouble"
+        ]
+      },
+      {
+        "key": "year\u001F2001",
+        "name": "2001",
+        "unknown": false,
+        "songs": [
+          9,
+          10
+        ],
+        "albums": [
+          "the orchestra\u001Fdouble"
+        ]
+      },
+      {
+        "key": "decade\u001F1980",
+        "name": "1980s",
+        "unknown": false,
+        "songs": [
+          2
+        ],
+        "albums": [
+          "queen\u001Fgreatest hits"
+        ]
+      },
+      {
+        "key": "year\u001F1981",
+        "name": "1981",
+        "unknown": false,
+        "songs": [
+          2
+        ],
+        "albums": [
+          "queen\u001Fgreatest hits"
+        ]
+      },
+      {
+        "key": "decade\u001F1970",
+        "name": "1970s",
+        "unknown": false,
+        "songs": [
+          3,
+          0,
+          1
+        ],
+        "albums": [
+          "queen\u001Fa night at the opera",
+          "abba\u001Fgreatest hits"
+        ]
+      },
+      {
+        "key": "year\u001F1975",
+        "name": "1975",
+        "unknown": false,
+        "songs": [
+          3,
+          0,
+          1
+        ],
+        "albums": [
+          "queen\u001Fa night at the opera",
+          "abba\u001Fgreatest hits"
+        ]
+      },
+      {
+        "key": "year\u001F0",
+        "name": "No year",
+        "unknown": true,
+        "songs": [
+          4,
+          6,
+          5,
+          7,
+          12,
+          11,
+          8,
+          13
+        ],
+        "albums": [
+          "various artists\u001Fnow 1",
+          "first band\u001Fsame name",
+          "second band\u001Fsame name"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "featured artists",
+    "songs": [
+      {
+        "path": "A/Album/01 x.mp3",
+        "title": "Song One (feat. Guest B)",
+        "artist": "Main A",
+        "album": "Album",
+        "track": 1,
+        "year": 2010
+      },
+      {
+        "path": "A/Album/02 y.mp3",
+        "title": "Song Two",
+        "artist": "Main A ft. Guest B & Guest C",
+        "album": "Album",
+        "track": 2,
+        "year": 2010
+      },
+      {
+        "path": "A/Album/03 z.mp3",
+        "title": "Song Three [Featuring Guest D, Guest E and Guest F]",
+        "artist": "Main A",
+        "album": "Album",
+        "track": 3,
+        "year": 2010
+      },
+      {
+        "path": "A/Other/01 w.mp3",
+        "title": "Show Tune",
+        "artist": "Main A starring Guest B",
+        "album": "Other",
+        "track": 1,
+        "year": 2012
+      },
+      {
+        "path": "B/Own/01 v.mp3",
+        "title": "Own Song",
+        "artist": "Guest B",
+        "album": "Own",
+        "track": 1,
+        "year": 2015
+      },
+      {
+        "path": "B/loose.mp3",
+        "title": "Loose Guest (ft. Guest B)",
+        "artist": "Somebody",
+        "album": "Unknown Album"
+      },
+      {
+        "path": "C/feat only.mp3",
+        "title": "x",
+        "artist": "feat. Lonely",
+        "album": "Weird",
+        "track": 1
+      },
+      {
+        "path": "C/featured.mp3",
+        "title": "Song (FEATURED Guest G; Guest H)",
+        "artist": "Main C (Featuring Guest I)",
+        "album": "Weird",
+        "track": 2
+      }
+    ],
+    "albums": [
+      {
+        "key": "main a\u001Falbum",
+        "title": "Album",
+        "artist": "Main A",
+        "unknown": false,
+        "songs": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "key": "main a\u001Fother",
+        "title": "Other",
+        "artist": "Main A",
+        "unknown": false,
+        "songs": [
+          3
+        ]
+      },
+      {
+        "key": "guest b\u001Fown",
+        "title": "Own",
+        "artist": "Guest B",
+        "unknown": false,
+        "songs": [
+          4
+        ]
+      },
+      {
+        "key": "various artists\u001Fweird",
+        "title": "Weird",
+        "artist": "Various Artists",
+        "unknown": false,
+        "songs": [
+          6,
+          7
+        ]
+      },
+      {
+        "key": "\u001Funknown",
+        "title": "Unknown Album",
+        "artist": "Somebody",
+        "unknown": true,
+        "songs": [
+          5
+        ]
+      }
+    ],
+    "artists": [
+      {
+        "key": "feat. lonely",
+        "name": "feat. Lonely",
+        "unknown": false,
+        "songs": [
+          6
+        ],
+        "albums": [
+          {
+            "key": "\u001Eartist\u001Ffeat. lonely\u001Fweird",
+            "songs": [
+              6
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "guest b",
+        "name": "Guest B",
+        "unknown": false,
+        "songs": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "albums": [
+          {
+            "key": "guest b\u001Fown",
+            "songs": [
+              4
+            ]
+          }
+        ],
+        "featured": [
+          {
+            "key": "\u001Eartist\u001Fguest b\u001Fother",
+            "songs": [
+              3
+            ]
+          },
+          {
+            "key": "\u001Eartist\u001Fguest b\u001Falbum",
+            "songs": [
+              0,
+              1
+            ]
+          },
+          {
+            "key": "\u001Eartist\u001Fguest b\u001Ffeatured\u001Funknown",
+            "songs": [
+              5
+            ]
+          }
+        ]
+      },
+      {
+        "key": "guest c",
+        "name": "Guest C",
+        "unknown": false,
+        "songs": [
+          1
+        ],
+        "albums": [],
+        "featured": [
+          {
+            "key": "\u001Eartist\u001Fguest c\u001Falbum",
+            "songs": [
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "key": "guest d",
+        "name": "Guest D",
+        "unknown": false,
+        "songs": [
+          2
+        ],
+        "albums": [],
+        "featured": [
+          {
+            "key": "\u001Eartist\u001Fguest d\u001Falbum",
+            "songs": [
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "key": "guest e",
+        "name": "Guest E",
+        "unknown": false,
+        "songs": [
+          2
+        ],
+        "albums": [],
+        "featured": [
+          {
+            "key": "\u001Eartist\u001Fguest e\u001Falbum",
+            "songs": [
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "key": "guest f",
+        "name": "Guest F",
+        "unknown": false,
+        "songs": [
+          2
+        ],
+        "albums": [],
+        "featured": [
+          {
+            "key": "\u001Eartist\u001Fguest f\u001Falbum",
+            "songs": [
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "key": "guest g",
+        "name": "Guest G",
+        "unknown": false,
+        "songs": [
+          7
+        ],
+        "albums": [],
+        "featured": [
+          {
+            "key": "\u001Eartist\u001Fguest g\u001Fweird",
+            "songs": [
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "key": "guest h",
+        "name": "Guest H",
+        "unknown": false,
+        "songs": [
+          7
+        ],
+        "albums": [],
+        "featured": [
+          {
+            "key": "\u001Eartist\u001Fguest h\u001Fweird",
+            "songs": [
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "key": "guest i",
+        "name": "Guest I",
+        "unknown": false,
+        "songs": [
+          7
+        ],
+        "albums": [],
+        "featured": [
+          {
+            "key": "\u001Eartist\u001Fguest i\u001Fweird",
+            "songs": [
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "key": "main a",
+        "name": "Main A",
+        "unknown": false,
+        "songs": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "albums": [
+          {
+            "key": "main a\u001Fother",
+            "songs": [
+              3
+            ]
+          },
+          {
+            "key": "main a\u001Falbum",
+            "songs": [
+              0,
+              1,
+              2
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "main c",
+        "name": "Main C",
+        "unknown": false,
+        "songs": [
+          7
+        ],
+        "albums": [
+          {
+            "key": "\u001Eartist\u001Fmain c\u001Fweird",
+            "songs": [
+              7
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "somebody",
+        "name": "Somebody",
+        "unknown": false,
+        "songs": [
+          5
+        ],
+        "albums": [
+          {
+            "key": "\u001Eartist\u001Fsomebody\u001F\u001Funknown",
+            "songs": [
+              5
+            ]
+          }
+        ],
+        "featured": []
+      }
+    ],
+    "genres": [
+      {
+        "key": "genre\u001F",
+        "name": "No genre",
+        "unknown": true,
+        "songs": [
+          6,
+          4,
+          0,
+          1,
+          2,
+          3,
+          7,
+          5
+        ],
+        "albums": [
+          "guest b\u001Fown",
+          "main a\u001Fother",
+          "main a\u001Falbum",
+          "various artists\u001Fweird"
+        ]
+      }
+    ],
+    "years": [
+      {
+        "key": "decade\u001F2010",
+        "name": "2010s",
+        "unknown": false,
+        "songs": [
+          4,
+          0,
+          1,
+          2,
+          3
+        ],
+        "albums": [
+          "guest b\u001Fown",
+          "main a\u001Fother",
+          "main a\u001Falbum"
+        ]
+      },
+      {
+        "key": "year\u001F2015",
+        "name": "2015",
+        "unknown": false,
+        "songs": [
+          4
+        ],
+        "albums": [
+          "guest b\u001Fown"
+        ]
+      },
+      {
+        "key": "year\u001F2012",
+        "name": "2012",
+        "unknown": false,
+        "songs": [
+          3
+        ],
+        "albums": [
+          "main a\u001Fother"
+        ]
+      },
+      {
+        "key": "year\u001F2010",
+        "name": "2010",
+        "unknown": false,
+        "songs": [
+          0,
+          1,
+          2
+        ],
+        "albums": [
+          "main a\u001Falbum"
+        ]
+      },
+      {
+        "key": "year\u001F0",
+        "name": "No year",
+        "unknown": true,
+        "songs": [
+          6,
+          7,
+          5
+        ],
+        "albums": [
+          "various artists\u001Fweird"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "letters beyond English and odd spaces",
+    "songs": [
+      {
+        "path": "Björk/Homogenic/01 Hunter.mp3",
+        "title": "Hunter",
+        "artist": "Björk",
+        "album": "Homogenic",
+        "track": 1,
+        "year": 1997
+      },
+      {
+        "path": "Björk/Homogenic/02 Jóga.mp3",
+        "title": "Jóga",
+        "artist": "BJÖRK",
+        "album": "HOMOGENIC",
+        "track": 2,
+        "year": 1997
+      },
+      {
+        "path": "Greek/ΟΔΟΣ/01 ΣΟΦΟΣ.mp3",
+        "title": "ΣΟΦΟΣ",
+        "artist": "ΧΟΡΟΣ",
+        "album": "ΟΔΟΣ",
+        "track": 1
+      },
+      {
+        "path": "Greek/ΟΔΟΣ/02 Two.mp3",
+        "title": "Two",
+        "artist": "χορος",
+        "album": "οδος",
+        "track": 2
+      },
+      {
+        "path": "Turkish/İstanbul/01 Şarkı.mp3",
+        "title": "Şarkı",
+        "artist": "İLHAN",
+        "album": "İSTANBUL",
+        "track": 1
+      },
+      {
+        "path": "German/Straße/01 Fuß.mp3",
+        "title": "Fuß",
+        "artist": "STRASSE",
+        "album": "Straße",
+        "track": 1
+      },
+      {
+        "path": "German/Straße/02 Maß.mp3",
+        "title": "Maß",
+        "artist": "ẞAND",
+        "album": "STRAẞE",
+        "track": 2
+      },
+      {
+        "path": "Wide/Ａｌｂｕｍ/01 Ｓｏｎｇ.mp3",
+        "title": "Ｓｏｎｇ",
+        "artist": "ＡＲＴＩＳＴ",
+        "album": "Ａｌｂｕｍ",
+        "track": 1
+      },
+      {
+        "path": "Spaces/Album/01 a.mp3",
+        "title": "a",
+        "artist": "\u00A0Spaced Out\u00A0",
+        "album": "\u2003Album\u2003",
+        "track": 1
+      },
+      {
+        "path": "Spaces/Album/02 b.mp3",
+        "title": "b",
+        "artist": "Spaced Out\u0085",
+        "album": "Album\u2028",
+        "track": 2
+      },
+      {
+        "path": "Spaces/Album/03 c.mp3",
+        "title": "c",
+        "artist": "Spaced Out​",
+        "album": "Album",
+        "track": 3
+      },
+      {
+        "path": "Spaces/Tabs/01 d.mp3",
+        "title": "d",
+        "artist": "Tab\tBand\t",
+        "album": "\tTabs",
+        "track": 1
+      },
+      {
+        "path": "Spaces/Feat/01 e.mp3",
+        "title": "e",
+        "artist": "Lead\u00A0feat.\u00A0Guest Nbsp",
+        "album": "Feat",
+        "track": 1
+      },
+      {
+        "path": "Spaces/Feat/02 f.mp3",
+        "title": "f (feat.\u00A0Guest Two)",
+        "artist": "Lead",
+        "album": "Feat",
+        "track": 2
+      },
+      {
+        "path": "Marks/Café/01 g.mp3",
+        "title": "g",
+        "artist": "Café Tacvba",
+        "album": "Café",
+        "track": 1
+      },
+      {
+        "path": "Marks/Café/02 h.mp3",
+        "title": "h",
+        "artist": "Café Tacvba",
+        "album": "Café",
+        "track": 2
+      },
+      {
+        "path": "Ligature/Album/01 i.mp3",
+        "title": "i",
+        "artist": "ǅORĐE",
+        "album": "ǄAB",
+        "track": 1
+      },
+      {
+        "path": "Kelvin/Album/01 j.mp3",
+        "title": "j",
+        "artist": "K Band",
+        "album": "Ω Album",
+        "track": 1
+      },
+      {
+        "path": "Armenian/Album/01 k.mp3",
+        "title": "k",
+        "artist": "ԵՒ",
+        "album": "ﬁne ﬂow",
+        "track": 1
+      },
+      {
+        "path": "Emoji/Album/01 l.mp3",
+        "title": "l",
+        "artist": "\uD83D\uDE00 BAND",
+        "album": "\uD801\uDC00lbum",
+        "track": 1
+      }
+    ],
+    "albums": [
+      {
+        "key": "various artists\u001Falbum",
+        "title": "Album",
+        "artist": "Various Artists",
+        "unknown": false,
+        "songs": [
+          8,
+          9,
+          10
+        ]
+      },
+      {
+        "key": "ａｒｔｉｓｔ\u001Fａｌｂｕｍ",
+        "title": "Ａｌｂｕｍ",
+        "artist": "ＡＲＴＩＳＴ",
+        "unknown": false,
+        "songs": [
+          7
+        ]
+      },
+      {
+        "key": "café tacvba\u001Fcafé",
+        "title": "Café",
+        "artist": "Café Tacvba",
+        "unknown": false,
+        "songs": [
+          14
+        ]
+      },
+      {
+        "key": "café tacvba\u001Fcafé",
+        "title": "Café",
+        "artist": "Café Tacvba",
+        "unknown": false,
+        "songs": [
+          15
+        ]
+      },
+      {
+        "key": "ǆorđe\u001Fǆab",
+        "title": "ǄAB",
+        "artist": "ǅORĐE",
+        "unknown": false,
+        "songs": [
+          16
+        ]
+      },
+      {
+        "key": "lead\u001Ffeat",
+        "title": "Feat",
+        "artist": "Lead",
+        "unknown": false,
+        "songs": [
+          12,
+          13
+        ]
+      },
+      {
+        "key": "եւ\u001Fﬁne ﬂow",
+        "title": "ﬁne ﬂow",
+        "artist": "ԵՒ",
+        "unknown": false,
+        "songs": [
+          18
+        ]
+      },
+      {
+        "key": "björk\u001Fhomogenic",
+        "title": "Homogenic",
+        "artist": "Björk",
+        "unknown": false,
+        "songs": [
+          0,
+          1
+        ]
+      },
+      {
+        "key": "İlhan\u001Fİstanbul",
+        "title": "İSTANBUL",
+        "artist": "İLHAN",
+        "unknown": false,
+        "songs": [
+          4
+        ]
+      },
+      {
+        "key": "various artists\u001Fstraße",
+        "title": "Straße",
+        "artist": "Various Artists",
+        "unknown": false,
+        "songs": [
+          5,
+          6
+        ]
+      },
+      {
+        "key": "tab\tband\u001Ftabs",
+        "title": "Tabs",
+        "artist": "Tab\tBand",
+        "unknown": false,
+        "songs": [
+          11
+        ]
+      },
+      {
+        "key": "χοροσ\u001Fοδοσ",
+        "title": "ΟΔΟΣ",
+        "artist": "ΧΟΡΟΣ",
+        "unknown": false,
+        "songs": [
+          2
+        ]
+      },
+      {
+        "key": "χορος\u001Fοδος",
+        "title": "οδος",
+        "artist": "χορος",
+        "unknown": false,
+        "songs": [
+          3
+        ]
+      },
+      {
+        "key": "k band\u001Fω album",
+        "title": "Ω Album",
+        "artist": "K Band",
+        "unknown": false,
+        "songs": [
+          17
+        ]
+      },
+      {
+        "key": "\uD83D\uDE00 band\u001F\uD801\uDC28lbum",
+        "title": "\uD801\uDC00lbum",
+        "artist": "\uD83D\uDE00 BAND",
+        "unknown": false,
+        "songs": [
+          19
+        ]
+      }
+    ],
+    "artists": [
+      {
+        "key": "\uD83D\uDE00 band",
+        "name": "\uD83D\uDE00 BAND",
+        "unknown": false,
+        "songs": [
+          19
+        ],
+        "albums": [
+          {
+            "key": "\uD83D\uDE00 band\u001F\uD801\uDC28lbum",
+            "songs": [
+              19
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "ａｒｔｉｓｔ",
+        "name": "ＡＲＴＩＳＴ",
+        "unknown": false,
+        "songs": [
+          7
+        ],
+        "albums": [
+          {
+            "key": "ａｒｔｉｓｔ\u001Fａｌｂｕｍ",
+            "songs": [
+              7
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "björk",
+        "name": "Björk",
+        "unknown": false,
+        "songs": [
+          0,
+          1
+        ],
+        "albums": [
+          {
+            "key": "björk\u001Fhomogenic",
+            "songs": [
+              0,
+              1
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "café tacvba",
+        "name": "Café Tacvba",
+        "unknown": false,
+        "songs": [
+          14
+        ],
+        "albums": [
+          {
+            "key": "café tacvba\u001Fcafé",
+            "songs": [
+              14
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "café tacvba",
+        "name": "Café Tacvba",
+        "unknown": false,
+        "songs": [
+          15
+        ],
+        "albums": [
+          {
+            "key": "café tacvba\u001Fcafé",
+            "songs": [
+              15
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "ǆorđe",
+        "name": "ǅORĐE",
+        "unknown": false,
+        "songs": [
+          16
+        ],
+        "albums": [
+          {
+            "key": "ǆorđe\u001Fǆab",
+            "songs": [
+              16
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "guest nbsp",
+        "name": "Guest Nbsp",
+        "unknown": false,
+        "songs": [
+          12
+        ],
+        "albums": [],
+        "featured": [
+          {
+            "key": "\u001Eartist\u001Fguest nbsp\u001Ffeat",
+            "songs": [
+              12
+            ]
+          }
+        ]
+      },
+      {
+        "key": "guest two",
+        "name": "Guest Two",
+        "unknown": false,
+        "songs": [
+          13
+        ],
+        "albums": [],
+        "featured": [
+          {
+            "key": "\u001Eartist\u001Fguest two\u001Ffeat",
+            "songs": [
+              13
+            ]
+          }
+        ]
+      },
+      {
+        "key": "İlhan",
+        "name": "İLHAN",
+        "unknown": false,
+        "songs": [
+          4
+        ],
+        "albums": [
+          {
+            "key": "İlhan\u001Fİstanbul",
+            "songs": [
+              4
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "k band",
+        "name": "K Band",
+        "unknown": false,
+        "songs": [
+          17
+        ],
+        "albums": [
+          {
+            "key": "k band\u001Fω album",
+            "songs": [
+              17
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "lead",
+        "name": "Lead",
+        "unknown": false,
+        "songs": [
+          12,
+          13
+        ],
+        "albums": [
+          {
+            "key": "lead\u001Ffeat",
+            "songs": [
+              12,
+              13
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "spaced out",
+        "name": "Spaced Out",
+        "unknown": false,
+        "songs": [
+          8,
+          9
+        ],
+        "albums": [
+          {
+            "key": "\u001Eartist\u001Fspaced out\u001Falbum",
+            "songs": [
+              8,
+              9
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "spaced out​",
+        "name": "Spaced Out​",
+        "unknown": false,
+        "songs": [
+          10
+        ],
+        "albums": [
+          {
+            "key": "\u001Eartist\u001Fspaced out​\u001Falbum",
+            "songs": [
+              10
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "ßand",
+        "name": "ẞAND",
+        "unknown": false,
+        "songs": [
+          6
+        ],
+        "albums": [
+          {
+            "key": "\u001Eartist\u001Fßand\u001Fstraße",
+            "songs": [
+              6
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "strasse",
+        "name": "STRASSE",
+        "unknown": false,
+        "songs": [
+          5
+        ],
+        "albums": [
+          {
+            "key": "\u001Eartist\u001Fstrasse\u001Fstraße",
+            "songs": [
+              5
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "tab\tband",
+        "name": "Tab\tBand",
+        "unknown": false,
+        "songs": [
+          11
+        ],
+        "albums": [
+          {
+            "key": "tab\tband\u001Ftabs",
+            "songs": [
+              11
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "χοροσ",
+        "name": "ΧΟΡΟΣ",
+        "unknown": false,
+        "songs": [
+          2
+        ],
+        "albums": [
+          {
+            "key": "χοροσ\u001Fοδοσ",
+            "songs": [
+              2
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "χορος",
+        "name": "χορος",
+        "unknown": false,
+        "songs": [
+          3
+        ],
+        "albums": [
+          {
+            "key": "χορος\u001Fοδος",
+            "songs": [
+              3
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "եւ",
+        "name": "ԵՒ",
+        "unknown": false,
+        "songs": [
+          18
+        ],
+        "albums": [
+          {
+            "key": "եւ\u001Fﬁne ﬂow",
+            "songs": [
+              18
+            ]
+          }
+        ],
+        "featured": []
+      }
+    ],
+    "genres": [
+      {
+        "key": "genre\u001F",
+        "name": "No genre",
+        "unknown": true,
+        "songs": [
+          19,
+          7,
+          0,
+          1,
+          14,
+          15,
+          16,
+          4,
+          17,
+          12,
+          13,
+          8,
+          10,
+          9,
+          6,
+          5,
+          11,
+          2,
+          3,
+          18
+        ],
+        "albums": [
+          "björk\u001Fhomogenic",
+          "various artists\u001Falbum",
+          "ａｒｔｉｓｔ\u001Fａｌｂｕｍ",
+          "café tacvba\u001Fcafé",
+          "café tacvba\u001Fcafé",
+          "ǆorđe\u001Fǆab",
+          "lead\u001Ffeat",
+          "եւ\u001Fﬁne ﬂow",
+          "İlhan\u001Fİstanbul",
+          "various artists\u001Fstraße",
+          "tab\tband\u001Ftabs",
+          "χοροσ\u001Fοδοσ",
+          "χορος\u001Fοδος",
+          "k band\u001Fω album",
+          "\uD83D\uDE00 band\u001F\uD801\uDC28lbum"
+        ]
+      }
+    ],
+    "years": [
+      {
+        "key": "decade\u001F1990",
+        "name": "1990s",
+        "unknown": false,
+        "songs": [
+          0,
+          1
+        ],
+        "albums": [
+          "björk\u001Fhomogenic"
+        ]
+      },
+      {
+        "key": "year\u001F1997",
+        "name": "1997",
+        "unknown": false,
+        "songs": [
+          0,
+          1
+        ],
+        "albums": [
+          "björk\u001Fhomogenic"
+        ]
+      },
+      {
+        "key": "year\u001F0",
+        "name": "No year",
+        "unknown": true,
+        "songs": [
+          19,
+          7,
+          14,
+          15,
+          16,
+          4,
+          17,
+          12,
+          13,
+          8,
+          10,
+          9,
+          6,
+          5,
+          11,
+          2,
+          3,
+          18
+        ],
+        "albums": [
+          "various artists\u001Falbum",
+          "ａｒｔｉｓｔ\u001Fａｌｂｕｍ",
+          "café tacvba\u001Fcafé",
+          "café tacvba\u001Fcafé",
+          "ǆorđe\u001Fǆab",
+          "lead\u001Ffeat",
+          "եւ\u001Fﬁne ﬂow",
+          "İlhan\u001Fİstanbul",
+          "various artists\u001Fstraße",
+          "tab\tband\u001Ftabs",
+          "χοροσ\u001Fοδοσ",
+          "χορος\u001Fοδος",
+          "k band\u001Fω album",
+          "\uD83D\uDE00 band\u001F\uD801\uDC28lbum"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "various artists without album artist tags",
+    "songs": [
+      {
+        "path": "Comp/Hits/01.mp3",
+        "title": "One",
+        "artist": "Alpha",
+        "album": "Hits",
+        "track": 1
+      },
+      {
+        "path": "Comp/Hits/02.mp3",
+        "title": "Two",
+        "artist": "Beta",
+        "album": "Hits",
+        "track": 2
+      },
+      {
+        "path": "Comp/Hits/03.mp3",
+        "title": "Three",
+        "artist": "alpha",
+        "album": "hits",
+        "track": 3
+      },
+      {
+        "path": "Comp2/Hits/01.mp3",
+        "title": "Uno",
+        "artist": "Gamma",
+        "album": "Hits",
+        "track": 0
+      },
+      {
+        "path": "Comp2/Hits/02.mp3",
+        "title": "Dos",
+        "artist": "Delta",
+        "album": "Hits",
+        "track": 0
+      },
+      {
+        "path": "Tagged/Hits/01.mp3",
+        "title": "Ein",
+        "artist": "Epsilon",
+        "albumArtist": "Various Artists",
+        "album": "Hits",
+        "track": 1
+      },
+      {
+        "path": "Tagged/Hits/02.mp3",
+        "title": "Zwei",
+        "artist": "Zeta",
+        "albumArtist": "VARIOUS ARTISTS",
+        "album": "HITS",
+        "track": 2
+      }
+    ],
+    "albums": [
+      {
+        "key": "various artists\u001Fhits",
+        "title": "Hits",
+        "artist": "Various Artists",
+        "unknown": false,
+        "songs": [
+          5,
+          0,
+          1,
+          6,
+          2
+        ]
+      },
+      {
+        "key": "gamma\u001Fhits",
+        "title": "Hits",
+        "artist": "Gamma",
+        "unknown": false,
+        "songs": [
+          3
+        ]
+      },
+      {
+        "key": "delta\u001Fhits",
+        "title": "Hits",
+        "artist": "Delta",
+        "unknown": false,
+        "songs": [
+          4
+        ]
+      }
+    ],
+    "artists": [
+      {
+        "key": "alpha",
+        "name": "Alpha",
+        "unknown": false,
+        "songs": [
+          0,
+          2
+        ],
+        "albums": [
+          {
+            "key": "\u001Eartist\u001Falpha\u001Fhits",
+            "songs": [
+              0,
+              2
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "beta",
+        "name": "Beta",
+        "unknown": false,
+        "songs": [
+          1
+        ],
+        "albums": [
+          {
+            "key": "\u001Eartist\u001Fbeta\u001Fhits",
+            "songs": [
+              1
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "delta",
+        "name": "Delta",
+        "unknown": false,
+        "songs": [
+          4
+        ],
+        "albums": [
+          {
+            "key": "delta\u001Fhits",
+            "songs": [
+              4
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "epsilon",
+        "name": "Epsilon",
+        "unknown": false,
+        "songs": [
+          5
+        ],
+        "albums": [
+          {
+            "key": "\u001Eartist\u001Fepsilon\u001Fhits",
+            "songs": [
+              5
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "gamma",
+        "name": "Gamma",
+        "unknown": false,
+        "songs": [
+          3
+        ],
+        "albums": [
+          {
+            "key": "gamma\u001Fhits",
+            "songs": [
+              3
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "zeta",
+        "name": "Zeta",
+        "unknown": false,
+        "songs": [
+          6
+        ],
+        "albums": [
+          {
+            "key": "\u001Eartist\u001Fzeta\u001Fhits",
+            "songs": [
+              6
+            ]
+          }
+        ],
+        "featured": []
+      }
+    ],
+    "genres": [
+      {
+        "key": "genre\u001F",
+        "name": "No genre",
+        "unknown": true,
+        "songs": [
+          0,
+          2,
+          1,
+          4,
+          5,
+          3,
+          6
+        ],
+        "albums": [
+          "various artists\u001Fhits",
+          "gamma\u001Fhits",
+          "delta\u001Fhits"
+        ]
+      }
+    ],
+    "years": [
+      {
+        "key": "year\u001F0",
+        "name": "No year",
+        "unknown": true,
+        "songs": [
+          0,
+          2,
+          1,
+          4,
+          5,
+          3,
+          6
+        ],
+        "albums": [
+          "various artists\u001Fhits",
+          "gamma\u001Fhits",
+          "delta\u001Fhits"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "genres and years",
+    "songs": [
+      {
+        "path": "A/One/01.mp3",
+        "title": "a1",
+        "artist": "Alpha",
+        "album": "One",
+        "track": 1,
+        "year": 1994,
+        "genre": "Hip-Hop"
+      },
+      {
+        "path": "A/One/02.mp3",
+        "title": "a2",
+        "artist": "Alpha",
+        "album": "One",
+        "track": 2,
+        "year": 1994,
+        "genre": "hip hop; Jazz"
+      },
+      {
+        "path": "A/One/03.mp3",
+        "title": "a3",
+        "artist": "Alpha",
+        "album": "One",
+        "track": 3,
+        "year": 1995,
+        "genre": "Rock"
+      },
+      {
+        "path": "B/Two/01.mp3",
+        "title": "b1",
+        "artist": "Beta",
+        "album": "Two",
+        "track": 1,
+        "year": 2003,
+        "genre": "Rock; Pop; rock"
+      },
+      {
+        "path": "B/Two/02.mp3",
+        "title": "b2",
+        "artist": "Beta",
+        "album": "Two",
+        "track": 2,
+        "year": 2003,
+        "genre": "  "
+      },
+      {
+        "path": "B/Two/03.mp3",
+        "title": "b3",
+        "artist": "Beta",
+        "album": "Two",
+        "track": 3,
+        "year": 2003
+      },
+      {
+        "path": "C/loose.mp3",
+        "title": "c1",
+        "artist": "Gamma",
+        "album": "Unknown Album",
+        "year": 1999,
+        "genre": "R&B"
+      },
+      {
+        "path": "C/Three/01.mp3",
+        "title": "c2",
+        "artist": "Gamma",
+        "album": "Three",
+        "track": 1,
+        "genre": "RnB"
+      },
+      {
+        "path": "C/Three/02.mp3",
+        "title": "c3",
+        "artist": "Gamma",
+        "album": "Three",
+        "track": 2,
+        "genre": "Électro"
+      },
+      {
+        "path": "D/Four/01.mp3",
+        "title": "d1",
+        "artist": "Delta",
+        "album": "Four",
+        "track": 1,
+        "year": 1989,
+        "genre": "Pop"
+      },
+      {
+        "path": "D/Four/02.mp3",
+        "title": "d2",
+        "artist": "Delta",
+        "album": "Four",
+        "track": 2,
+        "year": 1980,
+        "genre": "pop"
+      }
+    ],
+    "albums": [
+      {
+        "key": "delta\u001Ffour",
+        "title": "Four",
+        "artist": "Delta",
+        "unknown": false,
+        "songs": [
+          9,
+          10
+        ]
+      },
+      {
+        "key": "alpha\u001Fone",
+        "title": "One",
+        "artist": "Alpha",
+        "unknown": false,
+        "songs": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "key": "gamma\u001Fthree",
+        "title": "Three",
+        "artist": "Gamma",
+        "unknown": false,
+        "songs": [
+          7,
+          8
+        ]
+      },
+      {
+        "key": "beta\u001Ftwo",
+        "title": "Two",
+        "artist": "Beta",
+        "unknown": false,
+        "songs": [
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "key": "\u001Funknown",
+        "title": "Unknown Album",
+        "artist": "Gamma",
+        "unknown": true,
+        "songs": [
+          6
+        ]
+      }
+    ],
+    "artists": [
+      {
+        "key": "alpha",
+        "name": "Alpha",
+        "unknown": false,
+        "songs": [
+          0,
+          1,
+          2
+        ],
+        "albums": [
+          {
+            "key": "alpha\u001Fone",
+            "songs": [
+              0,
+              1,
+              2
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "beta",
+        "name": "Beta",
+        "unknown": false,
+        "songs": [
+          3,
+          4,
+          5
+        ],
+        "albums": [
+          {
+            "key": "beta\u001Ftwo",
+            "songs": [
+              3,
+              4,
+              5
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "delta",
+        "name": "Delta",
+        "unknown": false,
+        "songs": [
+          9,
+          10
+        ],
+        "albums": [
+          {
+            "key": "delta\u001Ffour",
+            "songs": [
+              9,
+              10
+            ]
+          }
+        ],
+        "featured": []
+      },
+      {
+        "key": "gamma",
+        "name": "Gamma",
+        "unknown": false,
+        "songs": [
+          7,
+          8,
+          6
+        ],
+        "albums": [
+          {
+            "key": "gamma\u001Fthree",
+            "songs": [
+              7,
+              8
+            ]
+          },
+          {
+            "key": "\u001Eartist\u001Fgamma\u001F\u001Funknown",
+            "songs": [
+              6
+            ]
+          }
+        ],
+        "featured": []
+      }
+    ],
+    "genres": [
+      {
+        "key": "genre\u001Félectro",
+        "name": "Électro",
+        "unknown": false,
+        "songs": [
+          8
+        ],
+        "albums": [
+          "gamma\u001Fthree"
+        ]
+      },
+      {
+        "key": "genre\u001Fhiphop",
+        "name": "hip hop",
+        "unknown": false,
+        "songs": [
+          0,
+          1
+        ],
+        "albums": [
+          "alpha\u001Fone"
+        ]
+      },
+      {
+        "key": "genre\u001Fjazz",
+        "name": "Jazz",
+        "unknown": false,
+        "songs": [
+          1
+        ],
+        "albums": []
+      },
+      {
+        "key": "genre\u001Fpop",
+        "name": "Pop",
+        "unknown": false,
+        "songs": [
+          3,
+          9,
+          10
+        ],
+        "albums": [
+          "delta\u001Ffour"
+        ]
+      },
+      {
+        "key": "genre\u001Frb",
+        "name": "R&B",
+        "unknown": false,
+        "songs": [
+          6
+        ],
+        "albums": []
+      },
+      {
+        "key": "genre\u001Frnb",
+        "name": "RnB",
+        "unknown": false,
+        "songs": [
+          7
+        ],
+        "albums": [
+          "gamma\u001Fthree"
+        ]
+      },
+      {
+        "key": "genre\u001Frock",
+        "name": "Rock",
+        "unknown": false,
+        "songs": [
+          2,
+          3
+        ],
+        "albums": []
+      },
+      {
+        "key": "genre\u001F",
+        "name": "No genre",
+        "unknown": true,
+        "songs": [
+          4,
+          5
+        ],
+        "albums": [
+          "beta\u001Ftwo"
+        ]
+      }
+    ],
+    "years": [
+      {
+        "key": "decade\u001F2000",
+        "name": "2000s",
+        "unknown": false,
+        "songs": [
+          3,
+          4,
+          5
+        ],
+        "albums": [
+          "beta\u001Ftwo"
+        ]
+      },
+      {
+        "key": "year\u001F2003",
+        "name": "2003",
+        "unknown": false,
+        "songs": [
+          3,
+          4,
+          5
+        ],
+        "albums": [
+          "beta\u001Ftwo"
+        ]
+      },
+      {
+        "key": "decade\u001F1990",
+        "name": "1990s",
+        "unknown": false,
+        "songs": [
+          0,
+          1,
+          2,
+          6
+        ],
+        "albums": [
+          "alpha\u001Fone"
+        ]
+      },
+      {
+        "key": "year\u001F1999",
+        "name": "1999",
+        "unknown": false,
+        "songs": [
+          6
+        ],
+        "albums": []
+      },
+      {
+        "key": "year\u001F1995",
+        "name": "1995",
+        "unknown": false,
+        "songs": [
+          2
+        ],
+        "albums": []
+      },
+      {
+        "key": "year\u001F1994",
+        "name": "1994",
+        "unknown": false,
+        "songs": [
+          0,
+          1
+        ],
+        "albums": [
+          "alpha\u001Fone"
+        ]
+      },
+      {
+        "key": "decade\u001F1980",
+        "name": "1980s",
+        "unknown": false,
+        "songs": [
+          9,
+          10
+        ],
+        "albums": [
+          "delta\u001Ffour"
+        ]
+      },
+      {
+        "key": "year\u001F1989",
+        "name": "1989",
+        "unknown": false,
+        "songs": [
+          9
+        ],
+        "albums": [
+          "delta\u001Ffour"
+        ]
+      },
+      {
+        "key": "year\u001F1980",
+        "name": "1980",
+        "unknown": false,
+        "songs": [
+          10
+        ],
+        "albums": []
+      },
+      {
+        "key": "year\u001F0",
+        "name": "No year",
+        "unknown": true,
+        "songs": [
+          7,
+          8
+        ],
+        "albums": [
+          "gamma\u001Fthree"
+        ]
+      }
+    ]
+  }
+]

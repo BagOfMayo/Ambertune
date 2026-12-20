@@ -1,0 +1,53 @@
+<Window x:Class="Ambertune.App.Views.BackupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Back up" Style="{StaticResource RoundedDialogStyle}" Width="512" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource SurfaceBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True">
+    <StackPanel Margin="24,20,24,22">
+        <TextBlock Text="Back up" FontSize="20" FontWeight="SemiBold" />
+        <TextBlock Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,8,0,0"
+                   Text="Saves your playlists, likes, play history and the pictures you gave albums, artists, genres and years into one file. Restore it on this PC or another one to get them back. Your settings aren't in it (they belong to your profile), and neither are hidden songs." />
+
+        <Border Background="{DynamicResource SurfaceHoverBrush}" CornerRadius="8" Padding="14,12" Margin="0,14,0,0">
+            <TextBlock x:Name="SummaryText" Text="Counting…" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+        </Border>
+
+        <CheckBox x:Name="SongsOption" Style="{StaticResource OptionCheckBoxStyle}" Margin="0,14,0,0" IsEnabled="False"
+                  AutomationProperties.Name="Also back up the songs">
+            <StackPanel>
+                <TextBlock x:Name="SongsOptionText" Text="Also the songs" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0"
+                           Text="Makes the file about as big as your music. Without them, the songs are looked for in your music folder when you restore (also if they were moved or renamed)." />
+            </StackPanel>
+        </CheckBox>
+
+        <!-- While the backup is being made. -->
+        <StackPanel x:Name="ProgressPanel" Margin="0,18,0,0" Visibility="Collapsed">
+            <ProgressBar x:Name="Progress" Style="{StaticResource JobProgressBarStyle}" Height="4" Minimum="0" Maximum="1"
+                         AutomationProperties.Name="Backup progress" />
+            <TextBlock x:Name="ProgressText" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,6,0,0" />
+        </StackPanel>
+
+        <!-- When it's done. -->
+        <Border x:Name="ResultPanel" Background="{DynamicResource SurfaceHoverBrush}" CornerRadius="8" Padding="14,12" Margin="0,18,0,0"
+                Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock x:Name="ResultText" TextWrapping="Wrap" />
+                <Button Content="Show in File Explorer" Style="{StaticResource SecondaryButtonStyle}" Background="{DynamicResource SurfaceBrush}"
+                        Padding="14,6" FontSize="13" Margin="0,10,0,0"
+                        HorizontalAlignment="Left" Click="OnShowInExplorer" />
+            </StackPanel>
+        </Border>
+
+        <TextBlock x:Name="ErrorText" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+            <Button x:Name="CloseButton" Content="Cancel" Style="{StaticResource SecondaryButtonStyle}" Padding="18,7" FontSize="13"
+                    Click="OnCloseOrStop" />
+            <Button x:Name="BackupButton" Content="Back up…" Style="{StaticResource PrimaryButtonStyle}" Padding="18,7" FontSize="13"
+                    Margin="10,0,0,0" IsDefault="True" Click="OnBackup" AutomationProperties.Name="Back up" />
+        </StackPanel>
+    </StackPanel>
+</Window>
